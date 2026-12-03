@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/services/email/sender'
 import { interpolate, baseTemplate } from '@/lib/emailTemplates'
+import { isNewsletterCampaign, sendNewsletter } from '@/services/newsletter'
 
 export async function POST(
   _req: Request,
@@ -18,6 +19,18 @@ export async function POST(
   if (!campaign) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (campaign.status === 'SENT') {
     return NextResponse.json({ error: 'Campaign already sent' }, { status: 409 })
+  }
+
+  // Customer newsletter: one Resend Broadcast to the synced Square list
+  if (isNewsletterCampaign(campaign.recipientFilter)) {
+    try {
+      const { sent } = await sendNewsletter(campaign.id)
+      return NextResponse.json({ ok: true, sent, failed: 0 })
+    } catch (err) {
+      console.error('[campaign-send] Newsletter failed:', err)
+      const message = err instanceof Error ? err.message : 'Send failed'
+      return NextResponse.json({ error: message }, { status: 500 })
+    }
   }
 
   // Parse recipient filter or default to all active members. The stored value

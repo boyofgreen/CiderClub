@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Webhook } from 'svix'
 import { prisma } from '@/lib/prisma'
+import { unsubscribeContact } from '@/services/newsletter'
 
 // Map Resend event types to our EmailLog status values
 const EVENT_STATUS: Record<string, string> = {
@@ -25,13 +26,30 @@ export async function POST(req: Request) {
     'svix-signature': req.headers.get('svix-signature') ?? '',
   }
 
-  let event: { type: string; data: { email_id: string } }
+  let event: { type: string; data: { email_id?: string; email?: string; unsubscribed?: boolean; to?: string[] } }
   try {
     const wh = new Webhook(secret)
     event = wh.verify(payload, headers) as typeof event
   } catch {
     console.error('[webhook/resend] Signature verification failed')
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+  }
+
+  // Newsletter: someone used the unsubscribe link (Resend flips the contact)
+  if (event.type === 'contact.updated' && event.data?.unsubscribed && event.data.email) {
+    await unsubscribeContact(event.data.email, 'LINK').catch((err) =>
+      console.error('[webhook/resend] newsletter unsubscribe failed:', err)
+    )
+    return NextResponse.json({ ok: true })
+  }
+
+  // A spam complaint about any of our email: never send them the newsletter again
+  if (event.type === 'email.complained') {
+    for (const to of event.data?.to ?? []) {
+      await unsubscribeContact(to, 'COMPLAINT').catch((err) =>
+        console.error('[webhook/resend] complaint unsubscribe failed:', err)
+      )
+    }
   }
 
   const newStatus = EVENT_STATUS[event.type]

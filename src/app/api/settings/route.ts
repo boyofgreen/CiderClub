@@ -107,6 +107,18 @@ export async function PATCH(req: Request) {
     await setSetting(SETTING_KEYS.SHIPPING_STATES, states.join(','))
   }
 
+  if (typeof body.newsletterFrom !== 'undefined') {
+    const from = String(body.newsletterFrom).trim()
+    if (!/^[^<>]*<[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>$|^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(from)) {
+      return NextResponse.json({ error: 'Newsletter "from" must look like Name <news@yourdomain.com>' }, { status: 400 })
+    }
+    await setSetting(SETTING_KEYS.NEWSLETTER_FROM, from)
+  }
+
+  if (typeof body.newsletterReplyTo !== 'undefined') {
+    await setSetting(SETTING_KEYS.NEWSLETTER_REPLY_TO, String(body.newsletterReplyTo).trim())
+  }
+
   const settings = await getAllSettings()
   return NextResponse.json({ settings })
 }

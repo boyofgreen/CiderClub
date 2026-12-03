@@ -5,7 +5,16 @@ import { clubName } from '@/lib/resend'
 // Wraps editable body content in the club's letterhead. The body is the inner
 // HTML that admins edit; this chrome is fixed.
 
-export function baseTemplate(content: string): string {
+export interface LetterheadOptions {
+  /** Name at the top (defaults to the club name) */
+  wordmark?: string
+  /** Line under the name */
+  tagline?: string
+  /** Footer HTML (defaults to the club-member footer) */
+  footerHtml?: string
+}
+
+export function baseTemplate(content: string, opts: LetterheadOptions = {}): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,19 +44,23 @@ export function baseTemplate(content: string): string {
   .total-row td { font-weight: 700; color: #1d1a14; background: #efe6cf; }
   .footer { background: #1a2540; padding: 24px 36px; text-align: center; border-top: 1px solid rgba(201,161,74,0.35); }
   .footer p { font-size: 11px; color: rgba(247,241,227,0.45); margin: 4px 0; letter-spacing: 0.04em; }
+  .footer a { color: rgba(247,241,227,0.7); text-decoration: underline; }
 </style>
 </head>
 <body>
 <div class="wrapper">
 <div class="container">
   <div class="header">
-    <p class="header-wordmark">${clubName}</p>
-    <p class="header-sub">Your quarterly craft cider club</p>
+    <p class="header-wordmark">${opts.wordmark ?? clubName}</p>
+    <p class="header-sub">${opts.tagline ?? 'Your quarterly craft cider club'}</p>
   </div>
   <div class="body">${content}</div>
   <div class="footer">
-    <p>You're receiving this because you're a ${clubName} member.</p>
-    <p>&copy; ${new Date().getFullYear()} ${clubName}. All rights reserved.</p>
+    ${
+      opts.footerHtml ??
+      `<p>You're receiving this because you're a ${clubName} member.</p>
+    <p>&copy; ${new Date().getFullYear()} ${clubName}. All rights reserved.</p>`
+    }
   </div>
 </div>
 </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Input, Textarea } from '@/components/ui/Input'
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
 import { ArrowLeft } from 'lucide-react'
 import { markdownToHtml } from '@/lib/markdown'
+import { NewsletterNote } from '@/components/admin/NewsletterNote'
 
 const PLACEHOLDER = `## Hello {{firstName}},
 
@@ -25,6 +26,11 @@ export default function NewCampaignPage() {
   const [subject, setSubject] = useState('')
   const [bodyMarkdown, setBodyMarkdown] = useState('')
   const [filter, setFilter] = useState({ status: 'ACTIVE' })
+  // "Write a Newsletter" on the Newsletter page links here with ?audience=CUSTOMERS
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('audience') === 'CUSTOMERS') setFilter({ status: 'CUSTOMERS' })
+  }, [])
+  const isNewsletter = filter.status === 'CUSTOMERS'
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState(false)
@@ -68,8 +74,8 @@ export default function NewCampaignPage() {
 
         <div className="space-y-1">
           <label className="label">Recipients</label>
-          <div className="flex gap-2">
-            {['ACTIVE', 'LEGACY', 'PAUSED', 'ALL'].map((s) => (
+          <div className="flex flex-wrap gap-2">
+            {['ACTIVE', 'LEGACY', 'PAUSED', 'ALL', 'CUSTOMERS'].map((s) => (
               <label key={s} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 filter.status === s ? 'border-terracotta text-terracotta' : 'border-stone-200 text-stone-600'
               }`} style={filter.status === s ? { backgroundColor: 'var(--cream-deep)' } : {}}>
@@ -81,7 +87,7 @@ export default function NewCampaignPage() {
                   onChange={() => setFilter({ ...filter, status: s })}
                   className="accent-terracotta"
                 />
-                {s === 'ALL' ? 'All members' : `${s} members`}
+                {s === 'ALL' ? 'All members' : s === 'CUSTOMERS' ? 'Customers (newsletter)' : `${s} members`}
               </label>
             ))}
           </div>
@@ -120,6 +126,7 @@ export default function NewCampaignPage() {
             personalize. Your message is automatically wrapped in the club letterhead. Image URLs must be
             https — tip: copy a label image URL from any product&apos;s edit screen.
           </p>
+          {isNewsletter && <NewsletterNote />}
         </div>
 
         <div className="flex gap-3 pt-2">

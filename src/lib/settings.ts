@@ -12,6 +12,11 @@ export const SETTING_KEYS = {
   SHIPPING_BOTTLES_PER_BOX: 'shippingBottlesPerBox',
   SHIPPING_TAXABLE: 'shippingTaxable',
   SHIPPING_STATES: 'shippingStates',
+  NEWSLETTER_FROM: 'newsletterFrom',
+  NEWSLETTER_REPLY_TO: 'newsletterReplyTo',
+  // Internal bookkeeping, not shown in Settings
+  NEWSLETTER_SEGMENT_ID: 'newsletterResendSegmentId',
+  NEWSLETTER_LAST_SYNC: 'newsletterLastSyncAt',
 } as const
 
 const DEFAULTS: Record<string, string> = {
@@ -27,6 +32,8 @@ const DEFAULTS: Record<string, string> = {
   // Texas taxes delivery charges on taxable items
   [SETTING_KEYS.SHIPPING_TAXABLE]: 'true',
   [SETTING_KEYS.SHIPPING_STATES]: 'TX',
+  [SETTING_KEYS.NEWSLETTER_FROM]: 'Hill Country Cider House <hello@hillcountryciderhouse.com>',
+  [SETTING_KEYS.NEWSLETTER_REPLY_TO]: '',
 }
 
 export async function getSetting(key: string): Promise<string | null> {

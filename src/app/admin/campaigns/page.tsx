@@ -39,7 +39,12 @@ export default async function AdminCampaignsPage() {
                 className="flex items-center justify-between px-6 py-4 hover:bg-cream-deep transition"
               >
                 <div>
-                  <p className="font-medium text-stone-900">{c.subject}</p>
+                  <p className="font-medium text-stone-900">
+                    {c.subject}
+                    {c.recipientFilter?.includes('CUSTOMERS') && (
+                      <span className="ml-2 text-xs font-normal text-amber-700">Newsletter</span>
+                    )}
+                  </p>
                   <p className="text-xs text-stone-400 mt-0.5">
                     {c.sentAt
                       ? `Sent ${formatDateTime(c.sentAt)} · ${c.sentCount} recipients`

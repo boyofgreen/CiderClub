@@ -21,6 +21,7 @@ import {
   PartyPopper,
   UserPlus,
   Hourglass,
+  Newspaper,
 } from 'lucide-react'
 
 const nav = [
@@ -36,6 +37,7 @@ const nav = [
   { href: '/admin/events', label: 'Club Events', icon: PartyPopper },
   { href: '/admin/waitlist', label: 'Waitlist', icon: ListOrdered },
   { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone },
+  { href: '/admin/newsletter', label: 'Newsletter', icon: Newspaper },
   { href: '/admin/email-logs', label: 'Email Logs', icon: Mail },
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/admin/settings', label: 'Settings', icon: Settings },

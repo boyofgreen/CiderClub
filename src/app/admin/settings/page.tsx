@@ -22,6 +22,8 @@ export default function AdminSettingsPage() {
   const [shippingBottlesPerBox, setShippingBottlesPerBox] = useState('')
   const [shippingTaxable, setShippingTaxable] = useState(true)
   const [shippingStates, setShippingStates] = useState('')
+  const [newsletterFrom, setNewsletterFrom] = useState('')
+  const [newsletterReplyTo, setNewsletterReplyTo] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
@@ -40,6 +42,8 @@ export default function AdminSettingsPage() {
         setShippingBottlesPerBox(d.settings?.shippingBottlesPerBox ?? '3')
         setShippingTaxable((d.settings?.shippingTaxable ?? 'true') !== 'false')
         setShippingStates(d.settings?.shippingStates ?? 'TX')
+        setNewsletterFrom(d.settings?.newsletterFrom ?? '')
+        setNewsletterReplyTo(d.settings?.newsletterReplyTo ?? '')
       })
       .finally(() => setLoading(false))
   }, [])
@@ -52,7 +56,8 @@ export default function AdminSettingsPage() {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ salesTaxPercent, adminNotifyEmail, welcomeFollowupFrom, legacyDiscountPercent, legacyMinBottles, legacyExpiryQuarters,
-        shippingEnabled, shippingFee, shippingBottlesPerBox, shippingTaxable, shippingStates }),
+        shippingEnabled, shippingFee, shippingBottlesPerBox, shippingTaxable, shippingStates,
+        newsletterFrom, newsletterReplyTo }),
     })
     const data = await res.json().catch(() => ({}))
     if (res.ok) {
@@ -189,6 +194,28 @@ export default function AdminSettingsPage() {
               Fee changes apply to orders the next time they&apos;re saved; orders already set to ship keep
               their fee until then.
             </p>
+          </div>
+
+          <h2 className="font-semibold text-stone-900 mb-1 mt-8">Customer Newsletter</h2>
+          <p className="text-sm text-stone-500 mb-4">
+            Who newsletters to regular customers come from. Use an address on a domain verified in Resend;
+            a separate one (like news.hillcountryciderhouse.com) keeps newsletter complaints from affecting club email.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="From"
+              value={newsletterFrom}
+              onChange={(e) => setNewsletterFrom(e.target.value)}
+              placeholder="Hill Country Cider House <news@hillcountryciderhouse.com>"
+            />
+            <Input
+              label="Reply-to (optional)"
+              type="email"
+              value={newsletterReplyTo}
+              onChange={(e) => setNewsletterReplyTo(e.target.value)}
+              placeholder="hello@hillcountryciderhouse.com"
+              hint="Where customer replies go."
+            />
           </div>
 
           <h2 className="font-semibold text-stone-900 mb-1 mt-8">Notifications</h2>

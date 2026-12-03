@@ -403,8 +403,10 @@ model Campaign {
   status         String   @default("DRAFT") // DRAFT | SCHEDULED | SENDING | SENT | CANCELLED
   sentAt         DateTime?
   scheduledAt    DateTime?
-  recipientFilter String?  // JSON: { "status": ["ACTIVE"], "planIds": [] }
+  recipientFilter String?  // JSON: { "status": ["ACTIVE"], "planIds": [] } — status "CUSTOMERS" = newsletter list
   sentCount      Int      @default(0)
+  // Newsletter sends go out as a Resend Broadcast to the customer segment
+  resendBroadcastId String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
@@ -519,4 +521,32 @@ model AnalyticsSnapshot {
   mrrInCents       Int // monthly recurring revenue approximation (qrr / 3)
   qrrInCents       Int // quarterly recurring revenue
   createdAt        DateTime @default(now())
+}
+
+// ─── Newsletter contacts ──────────────────────────────────────────────────────
+// Regular customers (not club members) who opted into marketing email in
+// Square. Synced from Square's "Email Subscribers" segment and pushed to a
+// Resend segment; newsletters go out as Resend Broadcasts to that segment.
+
+model MarketingContact {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  firstName        String?
+  lastName         String?
+  squareCustomerId String?
+
+  // Still in Square's Email Subscribers segment as of the last sync
+  squareSubscribed Boolean   @default(true)
+  // Opted out through us (Resend unsubscribe link, spam complaint, or admin).
+  // Once set it is never cleared by a sync — only by an admin.
+  unsubscribed     Boolean   @default(false)
+  unsubscribedAt   DateTime?
+  unsubscribeReason String?  // LINK | COMPLAINT | ADMIN | SQUARE
+
+  // Currently in the Resend newsletter segment
+  inResend         Boolean   @default(false)
+  lastSyncedAt     DateTime?
+
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 }

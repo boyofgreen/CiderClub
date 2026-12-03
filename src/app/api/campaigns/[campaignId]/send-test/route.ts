@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/services/email/sender'
 import { interpolate, baseTemplate } from '@/lib/emailTemplates'
 import { markdownToHtml } from '@/lib/markdown'
+import { isNewsletterCampaign, sendNewsletterTest } from '@/services/newsletter'
 
 // POST /api/campaigns/[campaignId]/send-test — send a single preview copy to
 // one address. Does not touch the campaign's status or sent count.
@@ -34,6 +35,20 @@ export async function POST(
   const bodyHtmlTpl = typeof body.bodyMarkdown === 'string' && body.bodyMarkdown.trim()
     ? markdownToHtml(body.bodyMarkdown)
     : campaign.bodyHtml
+
+  // Customer newsletters get the customer letterhead and unsubscribe footer.
+  // The editor may pass the audience it's showing, in case it isn't saved yet.
+  const newsletter =
+    body.recipientStatus !== undefined ? body.recipientStatus === 'CUSTOMERS' : isNewsletterCampaign(campaign.recipientFilter)
+  if (newsletter) {
+    try {
+      await sendNewsletterTest(email, subjectTpl, bodyHtmlTpl)
+      return NextResponse.json({ ok: true })
+    } catch (err) {
+      console.error('[campaign-test-send] Failed:', err)
+      return NextResponse.json({ error: 'Test send failed — check the email logs.' }, { status: 500 })
+    }
+  }
 
   // If the address belongs to a member, personalize with their real details so
   // the test reads exactly like the live send; otherwise use sample values.

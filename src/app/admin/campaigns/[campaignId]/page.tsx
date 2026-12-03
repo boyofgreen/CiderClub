@@ -10,6 +10,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Spinner } from '@/components/ui/Spinner'
 import { Input, Textarea } from '@/components/ui/Input'
 import { markdownToHtml } from '@/lib/markdown'
+import { NewsletterNote } from '@/components/admin/NewsletterNote'
 import { ArrowLeft, Send, Users, Pencil, Trash2, X } from 'lucide-react'
 
 type Campaign = {
@@ -73,7 +74,9 @@ export default function CampaignDetailPage() {
       body: JSON.stringify({
         email: testEmail.trim(),
         // While editing, test the live editor content — not the saved draft
-        ...(editing ? { subject: editForm.subject, bodyMarkdown: editForm.bodyMarkdown } : {}),
+        ...(editing
+          ? { subject: editForm.subject, bodyMarkdown: editForm.bodyMarkdown, recipientStatus: editForm.recipientStatus }
+          : {}),
       }),
     })
     const data = await res.json().catch(() => ({}))
@@ -136,13 +139,17 @@ export default function CampaignDetailPage() {
     }
   }
 
+  const isNewsletter = campaign
+    ? (editing ? editForm.recipientStatus : parseRecipientStatus(campaign.recipientFilter)) === 'CUSTOMERS'
+    : false
+
   async function handleSend() {
     setSending(true)
     setError(null)
     const res = await fetch(`/api/campaigns/${campaignId}/send`, { method: 'POST' })
     const data = await res.json().catch(() => ({}))
     if (res.ok) {
-      setResult(`Sent to ${data.sent} members!`)
+      setResult(isNewsletter ? `Newsletter sent to ${data.sent} customers!` : `Sent to ${data.sent} members!`)
       setConfirmSend(false)
       const updated = await fetch(`/api/campaigns/${campaignId}`).then((r) => r.json())
       setCampaign(updated.campaign)
@@ -217,8 +224,8 @@ export default function CampaignDetailPage() {
 
           <div className="space-y-1">
             <label className="label">Recipients</label>
-            <div className="flex gap-2">
-              {['ACTIVE', 'LEGACY', 'PAUSED', 'ALL'].map((s) => (
+            <div className="flex flex-wrap gap-2">
+              {['ACTIVE', 'LEGACY', 'PAUSED', 'ALL', 'CUSTOMERS'].map((s) => (
                 <label key={s} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                   editForm.recipientStatus === s ? 'border-terracotta text-terracotta' : 'border-stone-200 text-stone-600'
                 }`} style={editForm.recipientStatus === s ? { backgroundColor: 'var(--cream-deep)' } : {}}>
@@ -230,7 +237,7 @@ export default function CampaignDetailPage() {
                     onChange={() => setEditForm({ ...editForm, recipientStatus: s })}
                     className="accent-terracotta"
                   />
-                  {s === 'ALL' ? 'All members' : `${s} members`}
+                  {s === 'ALL' ? 'All members' : s === 'CUSTOMERS' ? 'Customers (newsletter)' : `${s} members`}
                 </label>
               ))}
             </div>
@@ -261,6 +268,7 @@ export default function CampaignDetailPage() {
                 className="font-mono text-xs"
               />
             )}
+            {editForm.recipientStatus === 'CUSTOMERS' && <NewsletterNote />}
           </div>
 
           <div className="flex gap-2 pt-1">
@@ -349,8 +357,12 @@ export default function CampaignDetailPage() {
                 <Users className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-bold text-stone-900">Send Campaign?</h3>
-                <p className="text-sm text-stone-500">This will email all matching members.</p>
+                <h3 className="font-bold text-stone-900">{isNewsletter ? 'Send Newsletter?' : 'Send Campaign?'}</h3>
+                <p className="text-sm text-stone-500">
+                  {isNewsletter
+                    ? 'This syncs the list from Square, then emails every customer on it.'
+                    : 'This will email all matching members.'}
+                </p>
               </div>
             </div>
             <p className="text-sm text-stone-600 mb-4 rounded-lg p-3" style={{ backgroundColor: 'var(--cream-deep)' }}>
