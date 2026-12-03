@@ -87,16 +87,60 @@ const IMG_KEYWORDS: Array<[string, string]> = [
 
 const FALLBACK_IMGS = LINEUP_FALLBACK.map((b) => b.img)
 
+/** Season to call a quarter by, from the month it starts. */
+function seasonName(startsAt: Date): string {
+  const month = startsAt.getUTCMonth() // 0 = January
+  if (month >= 10) return 'Holiday'
+  if (month <= 1) return 'Winter'
+  if (month <= 4) return 'Spring'
+  if (month <= 7) return 'Summer'
+  return 'Fall'
+}
+
+/**
+ * The quarter whose ciders the lineup shows: the most recent one that has
+ * started (not one set up ahead of time) and has products picked.
+ */
+async function getCurrentLineup() {
+  const quarter = await prisma.quarter.findFirst({
+    where: {
+      startsAt: { lte: new Date() },
+      status: { notIn: ['CANCELLED', 'ARCHIVED'] },
+      products: { some: { product: { isActive: true } } },
+    },
+    orderBy: { startsAt: 'desc' },
+    include: {
+      products: {
+        where: { product: { isActive: true } },
+        include: { product: true },
+        orderBy: { sortOrder: 'asc' },
+        take: 4,
+      },
+    },
+  })
+  if (!quarter) return null
+  const yy = String(quarter.startsAt.getUTCFullYear()).slice(2)
+  return {
+    // The name set on the quarter in the admin wins, e.g. "Holiday 2026"
+    title: quarter.name?.trim() || `${seasonName(quarter.startsAt)} ’${yy}`,
+    products: quarter.products.map((qp) => qp.product),
+  }
+}
+
 async function getPageData() {
   try {
-    const [plans, products, memberCount] = await Promise.all([
+    const [plans, current, memberCount] = await Promise.all([
       prisma.plan.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }),
-      prisma.product.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' }, take: 4 }),
+      getCurrentLineup(),
       prisma.member.count({ where: { status: 'ACTIVE' } }),
     ])
-    return { plans, products, memberCount }
+    // No quarter set up yet: fall back to the first few active ciders
+    const products =
+      current?.products ??
+      (await prisma.product.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' }, take: 4 }))
+    return { plans, products, memberCount, lineupTitle: current?.title ?? null }
   } catch {
-    return { plans: [], products: [], memberCount: 0 }
+    return { plans: [], products: [], memberCount: 0, lineupTitle: null }
   }
 }
 
@@ -112,7 +156,7 @@ function mainSiteHref(host: string | null): string {
 }
 
 export default async function ClubPage() {
-  const { plans, products, memberCount } = await getPageData()
+  const { plans, products, memberCount, lineupTitle } = await getPageData()
   const homeHref = mainSiteHref(headers().get('host'))
 
   const lineup =
@@ -121,7 +165,12 @@ export default async function ClubPage() {
           const lower = p.name.toLowerCase()
           return {
             name: p.name,
-            img: IMG_KEYWORDS.find(([k]) => lower.includes(k))?.[1] ?? FALLBACK_IMGS[i % 4],
+            // A product photo hosted on this site wins; remote images would need
+            // their host allow-listed for next/image, so use our bottle shots then.
+            img:
+              (p.imageUrl?.startsWith('/') ? p.imageUrl : null) ??
+              IMG_KEYWORDS.find(([k]) => lower.includes(k))?.[1] ??
+              FALLBACK_IMGS[i % 4],
           }
         })
       : LINEUP_FALLBACK
@@ -422,7 +471,7 @@ export default async function ClubPage() {
               className="hc-display"
               style={{ fontSize: 'clamp(34px,4.2vw,62px)', margin: '0 0 20px' }}
             >
-              Spring &rsquo;26 lineup.
+              {lineupTitle ? `${lineupTitle} lineup.` : 'The current lineup.'}
             </h2>
             <p
               style={{
