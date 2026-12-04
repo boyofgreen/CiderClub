@@ -26,6 +26,7 @@ export function SyncButton() {
       `${d.inSquare} subscribers in Square`,
       d.added ? `${d.added} added` : null,
       d.removed ? `${d.removed} removed` : null,
+      d.skipped ? `${d.skipped} couldn't be added (see Problems)` : null,
       d.unsubscribedSinceLastSync ? `${d.unsubscribedSinceLastSync} unsubscribed` : null,
       `${d.receiving} on the list`,
     ].filter(Boolean)

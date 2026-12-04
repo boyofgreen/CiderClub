@@ -91,6 +91,8 @@ export interface SyncResult {
   inSquare: number
   added: number
   removed: number
+  /** Contacts Resend refused (e.g. malformed addresses); see syncError on each */
+  skipped: number
   unsubscribedSinceLastSync: number
   receiving: number
 }
@@ -143,21 +145,48 @@ export async function syncNewsletterContacts(): Promise<SyncResult> {
   const contacts = await prisma.marketingContact.findMany()
   let added = 0
   let removed = 0
+  let skipped = 0
   for (const c of contacts) {
     const eligible = c.squareSubscribed && !c.unsubscribed && !members.has(c.email)
-    if (eligible && !c.inResend) {
-      const placed = await addToResend(c, segmentId)
-      if (placed) added++
-    } else if (!eligible && c.inResend) {
-      await resend.removeContactFromSegment(c.email, segmentId)
-      await prisma.marketingContact.update({ where: { id: c.id }, data: { inResend: false } })
-      removed++
+    try {
+      if (eligible && !c.inResend) {
+        if (!VALID_EMAIL.test(c.email)) throw new ContactRejected('Not a valid email address')
+        const placed = await addToResend(c, segmentId)
+        if (placed) added++
+      } else if (!eligible && c.inResend) {
+        await resend.removeContactFromSegment(c.email, segmentId)
+        await prisma.marketingContact.update({ where: { id: c.id }, data: { inResend: false, syncError: null } })
+        removed++
+      } else if (!eligible && c.syncError) {
+        await prisma.marketingContact.update({ where: { id: c.id }, data: { syncError: null } })
+      }
+    } catch (err) {
+      // One bad contact shouldn't stop the rest. Anything else (auth, rate limit,
+      // Resend down) still stops the sync — rerunning picks up where it left off.
+      const reason = rejectionReason(err)
+      if (!reason) throw err
+      await prisma.marketingContact.update({ where: { id: c.id }, data: { syncError: reason } })
+      skipped++
     }
   }
 
   await setSetting(SETTING_KEYS.NEWSLETTER_LAST_SYNC, new Date().toISOString())
   const receiving = await prisma.marketingContact.count({ where: { inResend: true } })
-  return { inSquare: subscribers.length, added, removed, unsubscribedSinceLastSync, receiving }
+  return { inSquare: subscribers.length, added, removed, skipped, unsubscribedSinceLastSync, receiving }
+}
+
+// Deliberately loose: just enough to keep obvious typos out of Resend
+const VALID_EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
+
+class ContactRejected extends Error {}
+
+/** A reason to show for a contact Resend wouldn't take, or null if the error isn't about the contact. */
+function rejectionReason(err: unknown): string | null {
+  if (err instanceof ContactRejected) return err.message
+  if (err instanceof resend.ResendApiError && [400, 404, 409, 422].includes(err.status)) {
+    return err.message || `Resend rejected it (${err.status})`
+  }
+  return null
 }
 
 /**
@@ -183,7 +212,7 @@ async function addToResend(
     }
     await resend.addContactToSegment(c.email, segmentId)
   }
-  await prisma.marketingContact.update({ where: { id: c.id }, data: { inResend: true } })
+  await prisma.marketingContact.update({ where: { id: c.id }, data: { inResend: true, syncError: null } })
   return true
 }
 

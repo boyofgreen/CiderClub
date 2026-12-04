@@ -14,6 +14,7 @@ const FILTERS = [
   { key: 'unsubscribed', label: 'Unsubscribed' },
   { key: 'club', label: 'Club members' },
   { key: 'left', label: 'Left Square list' },
+  { key: 'problems', label: 'Problems' },
   { key: 'all', label: 'All' },
 ] as const
 
@@ -42,6 +43,7 @@ export default async function NewsletterPage({
     ...(filter === 'unsubscribed' ? { unsubscribed: true } : {}),
     ...(filter === 'club' ? { email: { in: memberEmails } } : {}),
     ...(filter === 'left' ? { squareSubscribed: false, unsubscribed: false } : {}),
+    ...(filter === 'problems' ? { syncError: { not: null } } : {}),
     ...(search
       ? {
           OR: [
@@ -53,7 +55,7 @@ export default async function NewsletterPage({
       : {}),
   }
 
-  const [contacts, total, receiving, unsubscribed, everSynced, lastSync, campaigns] = await Promise.all([
+  const [contacts, total, receiving, unsubscribed, everSynced, lastSync, campaigns, problems] = await Promise.all([
     prisma.marketingContact.findMany({
       where,
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { email: 'asc' }],
@@ -70,6 +72,7 @@ export default async function NewsletterPage({
       orderBy: { createdAt: 'desc' },
       take: 5,
     }),
+    prisma.marketingContact.count({ where: { syncError: { not: null } } }),
   ])
   const clubSet = new Set(memberEmails)
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -94,6 +97,14 @@ export default async function NewsletterPage({
         </div>
         <SyncButton />
       </div>
+
+      {problems > 0 && (
+        <div className="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <strong>{problems} contact{problems === 1 ? '' : 's'} couldn&apos;t be added</strong>, usually because the
+          email in Square has a typo. Fix the address in Square, then sync again.{' '}
+          <Link href="/admin/newsletter?filter=problems" className="underline font-medium">See which</Link>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
@@ -170,7 +181,9 @@ export default async function NewsletterPage({
             <tbody className="divide-y divide-stone-100">
               {contacts.map((c) => {
                 const isMember = clubSet.has(c.email)
-                const status = c.unsubscribed
+                const status = c.syncError
+                  ? `Couldn't add: ${c.syncError}`
+                  : c.unsubscribed
                   ? `Unsubscribed${c.unsubscribeReason ? ` · ${REASONS[c.unsubscribeReason] ?? c.unsubscribeReason}` : ''}`
                   : isMember
                     ? 'Club member (gets club email instead)'
@@ -183,7 +196,7 @@ export default async function NewsletterPage({
                   <tr key={c.id}>
                     <td className="px-6 py-3 text-stone-800">{[c.firstName, c.lastName].filter(Boolean).join(' ') || '—'}</td>
                     <td className="px-4 py-3 text-stone-600">{c.email}</td>
-                    <td className={`px-4 py-3 ${c.unsubscribed ? 'text-red-700' : c.inResend ? 'text-green-700' : 'text-stone-500'}`}>{status}</td>
+                    <td className={`px-4 py-3 ${c.syncError ? 'text-amber-700' : c.unsubscribed ? 'text-red-700' : c.inResend ? 'text-green-700' : 'text-stone-500'}`}>{status}</td>
                     <td className="px-4 py-3 text-right">
                       <ContactToggle id={c.id} unsubscribed={c.unsubscribed} email={c.email} />
                     </td>
