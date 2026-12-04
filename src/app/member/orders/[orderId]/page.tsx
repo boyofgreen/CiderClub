@@ -11,9 +11,10 @@ import { Alert } from '@/components/ui/Alert'
 import { Spinner } from '@/components/ui/Spinner'
 import { Beer, ArrowLeft, Plus, Minus, Save, CheckCircle, X, Truck } from 'lucide-react'
 import { DeliveryPicker, shippingFee, type ShipTo, type ShippingTerms } from './DeliveryPicker'
+import { orderBreakdown, OrderTotalLines } from '@/components/member/OrderTotals'
 
 type Product = { id: string; name: string; style: string | null; description: string | null; imageUrl: string | null; priceInCents: number | null }
-type OrderItem = { productId: string; quantity: number; product: Product }
+type OrderItem = { productId: string; quantity: number; unitPriceInCents: number; product: Product }
 type Order = {
   id: string
   status: string
@@ -533,6 +534,15 @@ export default function OrderDetailPage() {
               </div>
             ))}
           </div>
+
+          {order.items.length > 0 && (
+            <div className="mt-4 pt-3">
+              <OrderTotalLines
+                breakdown={orderBreakdown(order, order.member.plan.discountPercent ?? 0)}
+                discountLabel={isLegacy ? 'Legacy member discount' : 'Member discount'}
+              />
+            </div>
+          )}
 
           {order.status === 'LOCKED' && (
             <p className="mt-4 text-sm text-stone-500">

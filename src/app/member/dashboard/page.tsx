@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card'
 import { Beer, Package, Calendar, ChevronRight, Edit3, Gift } from 'lucide-react'
 import { getLegacyOffer } from '@/services/legacy'
 import { RejoinButton } from '@/components/member/RejoinButton'
+import { orderBreakdown, OrderTotalDetails } from '@/components/member/OrderTotals'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'My Dashboard' }
@@ -37,6 +38,8 @@ export default async function MemberDashboardPage() {
   const currentOrder = member.orders.find((o) =>
     ['PENDING_CUSTOMIZATION', 'CUSTOMIZED', 'LOCKED', 'AWAITING_PICKUP'].includes(o.status)
   )
+
+  const currentBreakdown = currentOrder ? orderBreakdown(currentOrder, member.plan.discountPercent) : null
 
   const isLegacy = member.status === 'LEGACY'
   const legacyOffer = isLegacy ? await getLegacyOffer(member.id) : null
@@ -120,9 +123,14 @@ export default async function MemberDashboardPage() {
                   ? `${currentOrder.quarter.label} — ${currentOrder.quarter.name ?? 'Quarterly Order'}`
                   : 'Ad Hoc Order'}
               </h2>
-              <div className="mt-1 flex items-center gap-2">
+              <div className="mt-1 flex flex-wrap items-center gap-2">
                 <StatusBadge status={currentOrder.status} />
-                <span className="text-sm text-stone-500">{formatCents(currentOrder.totalInCents)}</span>
+                <span className="text-sm text-stone-500">
+                  <span className="font-semibold text-stone-700">{formatCents(currentOrder.totalInCents)}</span>
+                  {currentBreakdown && currentBreakdown.discount > 0
+                    ? ` total, after your ${currentBreakdown.discountPercent}% discount`
+                    : ' total'}
+                </span>
               </div>
             </div>
             {['PENDING_CUSTOMIZATION', 'CUSTOMIZED'].includes(currentOrder.status) &&
@@ -156,6 +164,13 @@ export default async function MemberDashboardPage() {
               </div>
             ))}
           </div>
+
+          {currentBreakdown && (
+            <OrderTotalDetails
+              breakdown={currentBreakdown}
+              discountLabel={currentOrder.minBottles != null ? 'Legacy member discount' : 'Member discount'}
+            />
+          )}
 
           {currentOrder.pickupEvent && (
             <div
