@@ -53,7 +53,9 @@ Toolbar buttons: **Upload image**, **Past images**, **Two columns**,
 | `[![alt](https://img)](https://link)` | Clickable image |
 
 A blank line separates paragraphs. Lines next to each other join into one
-paragraph. Raw HTML is escaped and shows as text — don't use it.
+paragraph — there's no single line break. For stacked details (when / where /
+price), put a blank line between them or make them a `- list`. Raw HTML is
+escaped and shows as text — don't use it.
 
 ## Layout blocks
 
