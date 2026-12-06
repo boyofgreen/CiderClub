@@ -45,6 +45,11 @@ export function baseTemplate(content: string, opts: LetterheadOptions = {}): str
   .footer { background: #1a2540; padding: 24px 36px; text-align: center; border-top: 1px solid rgba(201,161,74,0.35); }
   .footer p { font-size: 11px; color: rgba(247,241,227,0.45); margin: 4px 0; letter-spacing: 0.04em; }
   .footer a { color: rgba(247,241,227,0.7); text-decoration: underline; }
+  .body .callout p:last-child, .body .col p:last-child { margin-bottom: 0; }
+  @media only screen and (max-width: 600px) {
+    .body { padding: 28px 20px !important; }
+    .col { display: block !important; width: 100% !important; padding: 0 0 14px 0 !important; }
+  }
 </style>
 </head>
 <body>

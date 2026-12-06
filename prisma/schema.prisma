@@ -552,3 +552,16 @@ model MarketingContact {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 }
+
+// Images uploaded for email campaigns and newsletters. Stored in the database
+// (like EventImage) because Azure resets app files on deploy, and served from
+// a public URL so recipients' mail apps can load them.
+model EmailImage {
+  id          String   @id @default(cuid())
+  data        Bytes
+  contentType String   // image/jpeg, or image/png when the upload has transparency
+  width       Int
+  height      Int
+  filename    String?
+  createdAt   DateTime @default(now())
+}

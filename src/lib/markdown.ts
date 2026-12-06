@@ -11,6 +11,28 @@
 //
 // {{placeholder}} tags pass through untouched so per-recipient interpolation can
 // run on the rendered HTML at send time.
+//
+// Layout blocks for newsletters, fenced with ::: lines. Email clients don't
+// support CSS layout, so these become plain tables (the .col class lets
+// baseTemplate stack them on phones):
+//
+//   :::columns            two or three side-by-side columns,
+//   left column markdown  separated by a ||| line
+//   |||
+//   right column markdown
+//   :::
+//
+//   :::button             a centered call-to-action button
+//   [Get Tickets](https://…)
+//   :::
+//
+//   :::callout            a shaded box for a highlight or offer
+//   **Members:** 10% off this weekend.
+//   :::
+//
+//   :::center             centered text
+//   …
+//   :::
 
 function escapeHtml(s: string): string {
   return s
@@ -43,6 +65,47 @@ function inline(s: string): string {
   // inline code
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>')
   return out
+}
+
+export const LAYOUT_BLOCKS = ['columns', 'button', 'callout', 'center'] as const
+type LayoutBlock = (typeof LAYOUT_BLOCKS)[number]
+
+const OPEN_BLOCK = /^:::\s*([a-z]+)\s*$/i
+const CLOSE_BLOCK = /^:::\s*$/
+const COLUMN_BREAK = /^\|\|\|\s*$/
+
+/** Render one ::: block. Content inside goes through the normal converter, so it's escaped the same way. */
+function renderLayoutBlock(kind: LayoutBlock, body: string[]): string {
+  if (kind === 'columns') {
+    const cols: string[][] = [[]]
+    for (const l of body) {
+      if (COLUMN_BREAK.test(l.trim())) cols.push([])
+      else cols[cols.length - 1].push(l)
+    }
+    const used = cols.slice(0, 3)
+    const width = Math.floor(100 / used.length)
+    const gutter = 10
+    const cells = used
+      .map((c, i) => {
+        const pad = `0 ${i === used.length - 1 ? 0 : gutter}px 0 ${i === 0 ? 0 : gutter}px`
+        return `<td class="col" width="${width}%" valign="top" style="width:${width}%;vertical-align:top;padding:${pad};">${markdownToHtml(c.join('\n'))}</td>`
+      })
+      .join('')
+    return `<table role="presentation" class="cols" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 14px;"><tr>${cells}</tr></table>`
+  }
+
+  if (kind === 'button') {
+    const m = /\[([^\]]+)\]\(([^)\s]+)\)/.exec(body.join(' '))
+    if (!m) return ''
+    const url = /^(https?:\/\/|mailto:|\{\{)/.test(m[2]) ? m[2].replace(/"/g, '%22') : '#'
+    return `<p style="text-align:center"><a class="btn" href="${url}">${escapeHtml(m[1])}</a></p>`
+  }
+
+  const inner = markdownToHtml(body.join('\n'))
+  if (kind === 'callout') {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 16px;"><tr><td class="callout" style="background:#efe6cf;border-left:3px solid #c9a14a;padding:16px 20px;">${inner}</td></tr></table>`
+  }
+  return `<div style="text-align:center">${inner}</div>` // center
 }
 
 export function markdownToHtml(md: string): string {
@@ -80,8 +143,20 @@ export function markdownToHtml(md: string): string {
     flushQuote()
   }
 
-  for (const raw of lines) {
-    const line = raw.trimEnd()
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd()
+
+    // ::: layout block — gather everything up to the closing ::: line
+    const open = OPEN_BLOCK.exec(line.trim())
+    if (open && (LAYOUT_BLOCKS as readonly string[]).includes(open[1].toLowerCase())) {
+      flushAll()
+      const body: string[] = []
+      let j = i + 1
+      while (j < lines.length && !CLOSE_BLOCK.test(lines[j].trim())) body.push(lines[j++])
+      blocks.push(renderLayoutBlock(open[1].toLowerCase() as LayoutBlock, body))
+      i = j // skip the closing ::: (or run off the end if it was never closed)
+      continue
+    }
 
     // blank line ends any open block
     if (!line.trim()) {

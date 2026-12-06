@@ -7,8 +7,9 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
 import { ArrowLeft } from 'lucide-react'
-import { markdownToHtml } from '@/lib/markdown'
 import { NewsletterNote } from '@/components/admin/NewsletterNote'
+import { EmailEditorToolbar } from '@/components/admin/EmailEditorToolbar'
+import { EmailPreview } from '@/components/admin/EmailPreview'
 
 const PLACEHOLDER = `## Hello {{firstName}},
 
@@ -105,26 +106,26 @@ export default function NewCampaignPage() {
             </button>
           </div>
           {preview ? (
-            <div
-              className="campaign-preview min-h-[300px] rounded-lg border border-stone-200 p-6 overflow-auto text-sm"
-              style={{ backgroundColor: '#fbf6e9' }}
-              dangerouslySetInnerHTML={{ __html: markdownToHtml(bodyMarkdown) }}
-            />
+            <EmailPreview bodyMarkdown={bodyMarkdown} audience={filter.status} />
           ) : (
+            <>
+            <EmailEditorToolbar textareaId="campaign-body" value={bodyMarkdown} onChange={setBodyMarkdown} />
             <Textarea
+              id="campaign-body"
               rows={16}
               placeholder={PLACEHOLDER}
               value={bodyMarkdown}
               onChange={(e) => setBodyMarkdown(e.target.value)}
               className="font-mono text-xs"
             />
+            </>
           )}
           <p className="text-xs text-stone-400">
             Write in Markdown — <code>## Heading</code>, <code>**bold**</code>, <code>*italic*</code>,{' '}
-            <code>- bullet</code>, <code>[link](url)</code>, <code>![caption](image-url)</code>. Use{' '}
+            <code>- bullet</code>, <code>[link](url)</code>, <code>![caption](image-url)</code>. Use the buttons
+            above to add photos and layouts (two columns, a button, a callout box). Use{' '}
             <code>{'{{firstName}}'}</code>, <code>{'{{lastName}}'}</code>, or <code>{'{{email}}'}</code> to
-            personalize. Your message is automatically wrapped in the club letterhead. Image URLs must be
-            https — tip: copy a label image URL from any product&apos;s edit screen.
+            personalize. Preview shows the email exactly as it will look.
           </p>
           {isNewsletter && <NewsletterNote />}
         </div>

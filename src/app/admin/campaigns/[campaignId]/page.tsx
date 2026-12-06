@@ -9,8 +9,9 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
 import { Spinner } from '@/components/ui/Spinner'
 import { Input, Textarea } from '@/components/ui/Input'
-import { markdownToHtml } from '@/lib/markdown'
 import { NewsletterNote } from '@/components/admin/NewsletterNote'
+import { EmailEditorToolbar } from '@/components/admin/EmailEditorToolbar'
+import { EmailPreview } from '@/components/admin/EmailPreview'
 import { ArrowLeft, Send, Users, Pencil, Trash2, X } from 'lucide-react'
 
 type Campaign = {
@@ -255,18 +256,22 @@ export default function CampaignDetailPage() {
               </button>
             </div>
             {editPreview ? (
-              <div
-                className="campaign-preview min-h-[300px] rounded-lg border border-stone-200 p-6 overflow-auto text-sm"
-                style={{ backgroundColor: '#fbf6e9' }}
-                dangerouslySetInnerHTML={{ __html: markdownToHtml(editForm.bodyMarkdown) }}
-              />
+              <EmailPreview bodyMarkdown={editForm.bodyMarkdown} audience={editForm.recipientStatus} />
             ) : (
-              <Textarea
-                rows={16}
-                value={editForm.bodyMarkdown}
-                onChange={(e) => setEditForm({ ...editForm, bodyMarkdown: e.target.value })}
-                className="font-mono text-xs"
-              />
+              <>
+                <EmailEditorToolbar
+                  textareaId="campaign-body"
+                  value={editForm.bodyMarkdown}
+                  onChange={(v) => setEditForm({ ...editForm, bodyMarkdown: v })}
+                />
+                <Textarea
+                  id="campaign-body"
+                  rows={16}
+                  value={editForm.bodyMarkdown}
+                  onChange={(e) => setEditForm({ ...editForm, bodyMarkdown: e.target.value })}
+                  className="font-mono text-xs"
+                />
+              </>
             )}
             {editForm.recipientStatus === 'CUSTOMERS' && <NewsletterNote />}
           </div>
