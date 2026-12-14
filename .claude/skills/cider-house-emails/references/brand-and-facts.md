@@ -23,7 +23,7 @@ ALL CAPS, no misleading "Re:".
 ## Places, hours, contact
 
 - **Tasting room (Castroville):** 405 HWY 90 West, Castroville TX 78009 —
-  about 25 minutes west of downtown San Antonio. Free parking.
+  about 20 minutes west of San Antonio. Free parking.
   Hours: Wed–Thu 4–8 PM · Fri 4–9 PM · Sat 2–9 PM · Sun–Tue closed.
   (Confirm holiday hours with the owner before stating them.)
 - **Holiday Orchard (Comfort):** 130 Holiday Road, Comfort, Texas 78013 —

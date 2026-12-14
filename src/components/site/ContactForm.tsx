@@ -3,11 +3,9 @@
 import { useState } from 'react'
 
 const LABEL: React.CSSProperties = {
-  fontSize: 11,
-  letterSpacing: '0.2em',
-  textTransform: 'uppercase',
-  color: 'rgba(245,238,227,0.55)',
-  fontWeight: 600,
+  fontSize: 14,
+  color: 'rgba(245,238,227,0.7)',
+  fontWeight: 500,
 }
 
 const FIELD_WRAP: React.CSSProperties = { display: 'grid', gap: 10 }
@@ -43,7 +41,7 @@ export function ContactForm() {
           className="hc-display"
           style={{ fontWeight: 500, fontSize: 30, margin: '0 0 12px', letterSpacing: '-0.03em' }}
         >
-          Much obliged.
+          Much obliged
         </p>
         <p
           style={{

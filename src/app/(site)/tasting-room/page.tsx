@@ -52,7 +52,7 @@ export default function TastingRoomPage() {
             maxWidth: '18ch',
           }}
         >
-          The tasting room.
+          The tasting room
         </h1>
         <p
           style={{
@@ -80,12 +80,12 @@ export default function TastingRoomPage() {
             className="hc-img--md"
           />
           <div>
-            <p className="hc-eyebrow">What to Expect</p>
+            <p className="hc-eyebrow">What to expect</p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(34px,4.2vw,60px)', lineHeight: 1.03, margin: '0 0 30px' }}
             >
-              Sips are always free.
+              Sips are always free
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '52ch' }}>
               Six ciders on tap — always one with no alcohol — and more than twenty in bottle. Never
@@ -125,13 +125,13 @@ export default function TastingRoomPage() {
       <section className="hc-dark hc-section">
         <div className="hc-wrap">
           <p className="hc-eyebrow" style={{ marginBottom: 24 }}>
-            On the Board
+            On the board
           </p>
           <h2
             className="hc-display"
             style={{ fontSize: 'clamp(34px,4.2vw,62px)', margin: '0 0 56px' }}
           >
-            What&rsquo;s pouring now.
+            What&rsquo;s pouring now
           </h2>
           <div className="hc-grid-4">
             {BOARD.map(([src, name, note]) => (
@@ -198,7 +198,7 @@ export default function TastingRoomPage() {
 
           <div>
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
-              Getting Here
+              Getting here
             </p>
             <a
               href={SITE.addressMapUrl}
@@ -226,7 +226,7 @@ export default function TastingRoomPage() {
                 maxWidth: '44ch',
               }}
             >
-              Twenty-five minutes west of downtown San Antonio on HWY 90. Free parking out front.
+              Twenty minutes west of San Antonio on HWY 90. Free parking out front.
               Look for the longhorn.
             </p>
             <div className="flex flex-wrap" style={{ gap: 14 }}>
@@ -236,7 +236,7 @@ export default function TastingRoomPage() {
                 rel="noopener noreferrer"
                 className="hc-btn hc-btn--accent"
               >
-                Get Directions
+                Get directions
               </a>
               <a
                 href={SITE.phoneHref}

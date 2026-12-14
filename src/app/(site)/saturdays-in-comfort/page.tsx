@@ -44,7 +44,7 @@ export default function ComfortPage() {
             maxWidth: '16ch',
           }}
         >
-          Saturdays in Comfort.
+          Saturdays in Comfort
         </h1>
         <p
           style={{
@@ -68,12 +68,12 @@ export default function ComfortPage() {
       <section className="hc-bone">
         <div className="hc-split hc-split--even">
           <div className="hc-split__text">
-            <p className="hc-eyebrow">Ninety Minutes</p>
+            <p className="hc-eyebrow">Ninety minutes</p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(34px,4.2vw,60px)', lineHeight: 1.03, margin: '0 0 30px' }}
             >
-              The whole property, just for your party.
+              The whole property, just for your party
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '54ch' }}>
               Holiday Orchard is our micro-event retreat in Comfort — twenty acres, thoughtful and
@@ -123,7 +123,7 @@ export default function ComfortPage() {
       <section className="hc-deep hc-section">
         <div className="hc-wrap hc-grid-2" style={{ alignItems: 'center' }}>
           <div>
-            <p className="hc-eyebrow">Find Us</p>
+            <p className="hc-eyebrow">Find us</p>
             <h2
               className="hc-display"
               style={{
@@ -133,7 +133,7 @@ export default function ComfortPage() {
                 maxWidth: '22ch',
               }}
             >
-              In the hills of Comfort, Texas.
+              In the hills of Comfort, Texas
             </h2>
             <a
               href={SITE.comfortMapUrl}
@@ -166,7 +166,7 @@ export default function ComfortPage() {
           </div>
 
           <div className="hc-bordered-col">
-            <p className="hc-eyebrow">Now Booking</p>
+            <p className="hc-eyebrow">Now booking</p>
             <h3
               className="hc-display"
               style={{
@@ -176,11 +176,11 @@ export default function ComfortPage() {
                 margin: '0 0 24px',
               }}
             >
-              Schedule a private tasting.
+              Schedule a private tasting
             </h3>
             <div className="flex flex-wrap" style={{ gap: 14, marginBottom: 26 }}>
               <a href={BOOKING_MAILTO} className="hc-btn hc-btn--accent">
-                Book Now
+                Book now
               </a>
               <a
                 href={SITE.phoneHref}

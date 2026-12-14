@@ -196,7 +196,7 @@ export default async function ClubPage() {
           scrimV="linear-gradient(180deg,rgba(20,16,12,0.6) 0%,rgba(20,16,12,0.38) 32%,rgba(20,16,12,0.86) 72%,rgba(20,16,12,0.97) 100%)"
           scrimH="linear-gradient(90deg,rgba(20,16,12,0.78) 0%,rgba(20,16,12,0.3) 56%,rgba(20,16,12,0) 100%)"
         >
-          <p className="hc-eyebrow">A Quarterly Cider Club</p>
+          <p className="hc-eyebrow">A quarterly cider club</p>
           <h1
             className="hc-display hc-h1--xl"
             style={{
@@ -206,7 +206,7 @@ export default async function ClubPage() {
               maxWidth: '14ch',
             }}
           >
-            Pull up a chair. You&rsquo;re family now.
+            Pull up a chair. You&rsquo;re family now
           </h1>
           <p
             style={{
@@ -223,7 +223,7 @@ export default async function ClubPage() {
             the porch light on.
           </p>
           <Link href="/register" className="hc-btn hc-btn--accent">
-            Join the Club
+            Join the club
           </Link>
         </Hero>
 
@@ -265,13 +265,13 @@ export default async function ClubPage() {
         <section className="hc-dark hc-section">
           <div className="hc-wrap">
             <p className="hc-eyebrow" style={{ marginBottom: 24 }}>
-              How It Works
+              How it works
             </p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(34px,4.2vw,62px)', margin: '0 0 64px' }}
             >
-              Four seasons, four good reasons.
+              Four seasons, four good reasons
             </h2>
             <div className="hc-grid-4" style={{ gap: 1, background: 'var(--hc-hairline)' }}>
               {STEPS.map(([numeral, title, body], i) => (
@@ -284,10 +284,10 @@ export default async function ClubPage() {
                 >
                   <div
                     style={{
-                      fontSize: 13,
-                      color: 'var(--hc-accent)',
-                      letterSpacing: '0.2em',
-                      fontWeight: 600,
+                      fontSize: 14,
+                      color: 'rgba(245,238,227,0.6)',
+                      letterSpacing: '0.04em',
+                      fontWeight: 500,
                       marginBottom: 24,
                     }}
                   >
@@ -322,10 +322,10 @@ export default async function ClubPage() {
             <div className="hc-section-head" style={{ marginBottom: 56 }}>
               <div>
                 <p className="hc-eyebrow" style={{ marginBottom: 24 }}>
-                  Three Tiers
+                  Three tiers
                 </p>
                 <h2 className="hc-display" style={{ fontSize: 'clamp(34px,4.2vw,62px)' }}>
-                  Choose your seat at the table.
+                  Choose your seat at the table
                 </h2>
               </div>
               <p
@@ -366,24 +366,20 @@ export default async function ClubPage() {
                           right: -1,
                           background: 'var(--hc-accent)',
                           color: 'var(--hc-on-accent)',
-                          fontSize: 10.5,
-                          letterSpacing: '0.2em',
-                          textTransform: 'uppercase',
-                          fontWeight: 600,
-                          padding: '9px 16px',
+                          fontSize: 13,
+                          fontWeight: 500,
+                          padding: '8px 16px',
                         }}
                       >
-                        Most Picked
+                        Most picked
                       </div>
                     )}
 
                     <div
                       style={{
-                        fontSize: 11,
-                        letterSpacing: '0.22em',
-                        textTransform: 'uppercase',
-                        color: 'rgba(245,238,227,0.5)',
-                        marginBottom: 18,
+                        fontSize: 14,
+                        color: 'rgba(245,238,227,0.6)',
+                        marginBottom: 16,
                       }}
                     >
                       {tier.level}
@@ -396,11 +392,9 @@ export default async function ClubPage() {
                     </h3>
                     <div
                       style={{
-                        fontSize: 12.5,
-                        letterSpacing: '0.16em',
-                        textTransform: 'uppercase',
-                        color: 'var(--hc-accent)',
-                        fontWeight: 600,
+                        fontSize: 15,
+                        color: 'rgba(245,238,227,0.8)',
+                        fontWeight: 500,
                         marginBottom: 28,
                       }}
                     >
@@ -438,7 +432,7 @@ export default async function ClubPage() {
                       className={`hc-btn ${featured ? 'hc-btn--accent' : 'hc-btn--outline'}`}
                       style={{ marginTop: 'auto', padding: '17px 28px' }}
                     >
-                      Saddle Up
+                      Saddle up
                     </Link>
                   </div>
                 )
@@ -465,13 +459,13 @@ export default async function ClubPage() {
         <section id="lineup" className="hc-dark hc-section">
           <div className="hc-wrap">
             <p className="hc-eyebrow" style={{ marginBottom: 24 }}>
-              This Quarter&rsquo;s Pour
+              This quarter&rsquo;s pour
             </p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(34px,4.2vw,62px)', margin: '0 0 20px' }}
             >
-              {lineupTitle ? `${lineupTitle} lineup.` : 'The current lineup.'}
+              {lineupTitle ? `${lineupTitle} lineup` : 'The current lineup'}
             </h2>
             <p
               style={{
@@ -530,11 +524,9 @@ export default async function ClubPage() {
             </p>
             <div
               style={{
-                fontSize: 12,
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
-                color: 'var(--hc-light-muted)',
-                fontWeight: 600,
+                fontSize: 15,
+                color: 'var(--hc-light-body)',
+                fontWeight: 500,
               }}
             >
               JB · Founder

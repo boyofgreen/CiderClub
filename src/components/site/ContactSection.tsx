@@ -17,13 +17,13 @@ export function ContactSection({ id }: { id?: string }) {
       <div className="hc-wrap hc-grid-2">
         <div>
           <p className="hc-eyebrow" style={{ marginBottom: 24 }}>
-            Get in Touch
+            Get in touch
           </p>
           <h2
             className="hc-display"
             style={{ fontSize: 'clamp(32px,4vw,56px)', margin: '0 0 26px' }}
           >
-            Contact us.
+            Contact us
           </h2>
           <p
             style={{

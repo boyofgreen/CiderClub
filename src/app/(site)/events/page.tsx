@@ -204,7 +204,7 @@ function EventCard({ e }: { e: Event }) {
                   boxShadow: 'none',
                 }}
               >
-                Sold Out
+                Sold out
               </span>
               <span style={{ fontSize: 15, color: 'rgba(245,238,227,0.5)' }}>
                 Follow us on{' '}
@@ -217,7 +217,7 @@ function EventCard({ e }: { e: Event }) {
           ) : (
             <>
               <a href={e.ticketUrl} target="_blank" rel="noopener noreferrer" className="hc-btn hc-btn--accent">
-                Get Tickets
+                Get tickets
               </a>
               {e.priceText && <span style={{ fontSize: 16, color: 'rgba(245,238,227,0.6)' }}>{e.priceText}</span>}
             </>
@@ -240,13 +240,13 @@ export default async function EventsPage() {
       <section className="hc-dark hc-section--top">
         <div className="hc-wrap">
           <p className="hc-eyebrow" style={{ marginBottom: 28 }}>
-            On the Calendar
+            On the calendar
           </p>
           <h1
             className="hc-display"
             style={{ fontSize: 'clamp(38px,6.4vw,100px)', lineHeight: 0.96, letterSpacing: '-0.042em', maxWidth: '18ch' }}
           >
-            Come out and see us.
+            Come out and see us
           </h1>
           <p
             style={{
@@ -271,7 +271,7 @@ export default async function EventsPage() {
           ) : (
             <div className="border text-center" style={{ borderColor: 'var(--hc-hairline)', padding: '64px 24px' }}>
               <p className="hc-display" style={{ fontSize: 28, margin: '0 0 12px' }}>
-                Nothing on the calendar just yet.
+                Nothing on the calendar just yet
               </p>
               <p style={{ fontSize: 16.5, color: 'rgba(245,238,227,0.62)', fontWeight: 300, margin: '0 0 28px' }}>
                 New dates go up on Instagram first — or swing by the tasting room, open Wednesday through Saturday.
@@ -281,7 +281,7 @@ export default async function EventsPage() {
                   Follow on Instagram
                 </a>
                 <Link href="/tasting-room" className="hc-btn hc-btn--outline">
-                  Tasting Room Hours
+                  Tasting room hours
                 </Link>
               </div>
             </div>

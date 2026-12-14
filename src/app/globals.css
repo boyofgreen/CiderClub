@@ -578,15 +578,14 @@ body:has(.hc-theme) {
 }
 
 .hc-eyebrow {
-  font-size: 11.5px;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--hc-accent);
-  font-weight: 600;
-  margin: 0 0 26px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  color: rgba(245, 238, 227, 0.62);
+  font-weight: 500;
+  margin: 0 0 24px;
 }
 .hc-bone .hc-eyebrow {
-  color: var(--hc-light-eyebrow);
+  color: var(--hc-light-body);
 }
 
 .hc-lede {
@@ -600,25 +599,29 @@ body:has(.hc-theme) {
   color: var(--hc-light-body);
 }
 
-/* Uppercase micro-label under a stat or above a field */
+/* Small label under a stat or above a field */
 .hc-label {
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(245, 238, 227, 0.55);
-  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: rgba(245, 238, 227, 0.6);
+  font-weight: 400;
 }
 .hc-bone .hc-label {
   color: var(--hc-light-muted);
 }
 
-/* Inline "Plan your visit →" style link */
+/* Inline "Plan your visit →" style link. Gold is kept for the main buttons. */
 .hc-arrow {
-  font-size: 11.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--hc-accent);
-  font-weight: 600;
+  font-size: 15px;
+  color: var(--hc-bone);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 238, 227, 0.3);
+  text-underline-offset: 4px;
+}
+.hc-bone .hc-arrow {
+  color: var(--hc-light-ink);
+  text-decoration-color: rgba(42, 32, 24, 0.3);
 }
 
 /* ── Buttons ───────────────────────────────────────────────────────────── */
@@ -627,12 +630,10 @@ body:has(.hc-theme) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 19px 34px;
+  padding: 16px 28px;
   font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 500;
   text-align: center;
   border: 1px solid transparent;
   cursor: pointer;
@@ -696,10 +697,8 @@ body:has(.hc-theme) {
   row-gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  font-size: 12px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   white-space: nowrap;
 }
 .hc-nav a {
@@ -710,9 +709,8 @@ body:has(.hc-theme) {
   opacity: 1;
 }
 .hc-nav .hc-btn {
-  padding: 13px 22px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  padding: 12px 20px;
+  font-size: 14px;
 }
 
 .hc-menu-toggle {
@@ -720,11 +718,9 @@ body:has(.hc-theme) {
   border: 1px solid rgba(245, 238, 227, 0.42);
   color: var(--hc-bone);
   font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 20px;
   cursor: pointer;
   min-height: 44px;
 }
@@ -919,7 +915,7 @@ body:has(.hc-theme) {
   line-height: 1.75;
   color: rgba(245, 238, 227, 0.66);
   font-weight: 300;
-  margin: 0 0 26px;
+  margin: 0 0 24px;
   max-width: 60ch;
 }
 
@@ -931,7 +927,7 @@ body:has(.hc-theme) {
 }
 @media (max-width: 900px) {
   .hc-form-card {
-    padding: 26px;
+    padding: 24px;
   }
 }
 
@@ -1001,16 +997,16 @@ body:has(.hc-theme) {
     padding: 0 20px 40px;
   }
   .hc-hero__inner .hc-eyebrow {
-    font-size: 10.5px;
-    margin-bottom: 18px;
+    font-size: 13px;
+    margin-bottom: 16px;
   }
   .hc-hero__inner p {
     font-size: 16.5px;
     margin-bottom: 24px;
   }
   .hc-hero__inner .hc-btn {
-    padding: 16px 22px;
-    font-size: 11px;
+    padding: 16px 20px;
+    font-size: 14px;
   }
   /* Tall editorial images collapse so they never eat a whole phone screen */
   .hc-img--md {
@@ -1036,7 +1032,7 @@ body:has(.hc-theme) {
     line-height: 0.96 !important;
   }
   .hc-hero__inner .hc-eyebrow {
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   .hc-hero__inner p {
     font-size: 16px !important;

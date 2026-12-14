@@ -76,13 +76,13 @@ export default function CiderMakingPage() {
       <section className="hc-dark hc-section--top">
         <div className="hc-wrap">
           <p className="hc-eyebrow" style={{ marginBottom: 28 }}>
-            Make Your Own
+            Make your own
           </p>
           <h1
             className="hc-display"
             style={{ fontSize: 'clamp(38px,6.4vw,100px)', lineHeight: 0.96, letterSpacing: '-0.042em', maxWidth: '16ch' }}
           >
-            Cider making supplies.
+            Cider making supplies
           </h1>
           <p
             style={{
@@ -171,7 +171,7 @@ export default function CiderMakingPage() {
             taste what we make while you&rsquo;re here.
           </p>
           <Link href="/tasting-room" className="hc-btn hc-btn--outline">
-            Tasting Room Hours
+            Tasting room hours
           </Link>
         </div>
       </section>

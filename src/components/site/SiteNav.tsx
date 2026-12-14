@@ -82,7 +82,7 @@ export function SiteNav({ homeHref = '/' }: { homeHref?: string }) {
               ),
             )}
             <Link href="/club" className="hc-btn hc-btn--accent">
-              Join the Club
+              Join the club
             </Link>
           </nav>
         </div>
@@ -142,15 +142,15 @@ export function SiteNav({ homeHref = '/' }: { homeHref?: string }) {
             <Link
               href="/club"
               className="hc-btn hc-btn--accent"
-              style={{ padding: '20px 24px', letterSpacing: '0.2em' }}
+              style={{ padding: '20px 24px' }}
               onClick={() => setOpen(false)}
             >
-              Join the Club
+              Join the club
             </Link>
             <a
               href={SITE.phoneHref}
               className="hc-btn hc-btn--outline"
-              style={{ padding: '20px 24px', letterSpacing: '0.2em' }}
+              style={{ padding: '20px 24px' }}
             >
               {SITE.phone}
             </a>

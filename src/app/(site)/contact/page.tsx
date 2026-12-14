@@ -16,7 +16,7 @@ export default function ContactPage() {
       <section className="hc-dark hc-section--top">
         <div className="hc-wrap">
           <p className="hc-eyebrow" style={{ marginBottom: 28 }}>
-            Say Howdy
+            Say howdy
           </p>
           <h1
             className="hc-display"
@@ -27,7 +27,7 @@ export default function ContactPage() {
               maxWidth: '20ch',
             }}
           >
-            Get in touch.
+            Get in touch
           </h1>
         </div>
       </section>
@@ -56,7 +56,7 @@ export default function ContactPage() {
         <div className="hc-wrap hc-grid-2">
           <div>
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
-              Tasting Room Hours
+              Tasting room hours
             </p>
             <div className="hc-rows">
               {HOURS.map((h) => (
@@ -74,7 +74,7 @@ export default function ContactPage() {
 
           <div className="hc-bordered-col">
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
-              Come See Us
+              Come see us
             </p>
             <a
               href={SITE.addressMapUrl}
@@ -99,7 +99,7 @@ export default function ContactPage() {
               rel="noopener noreferrer"
               className="hc-btn hc-btn--accent"
             >
-              Get Directions
+              Get directions
             </a>
           </div>
         </div>

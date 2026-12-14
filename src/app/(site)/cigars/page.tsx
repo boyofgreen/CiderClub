@@ -36,7 +36,7 @@ export default function CigarsPage() {
         scrimV="linear-gradient(180deg,rgba(20,16,12,0.5) 0%,rgba(20,16,12,0.2) 34%,rgba(20,16,12,0.72) 70%,rgba(20,16,12,0.95) 100%)"
         scrimH="linear-gradient(90deg,rgba(20,16,12,0.74) 0%,rgba(20,16,12,0.28) 56%,rgba(20,16,12,0) 100%)"
       >
-        <p className="hc-eyebrow">Mayfin Cigars · On the Porch</p>
+        <p className="hc-eyebrow">Mayfin cigars · On the porch</p>
         <h1
           className="hc-display"
           style={{
@@ -46,7 +46,7 @@ export default function CigarsPage() {
             maxWidth: '17ch',
           }}
         >
-          Cider and cigars, under an open sky.
+          Cider and cigars, under an open sky
         </h1>
         <p
           style={{
@@ -62,7 +62,7 @@ export default function CigarsPage() {
           the porch &mdash; no smoky room, just Texas evening air.
         </p>
         <Link href="/tasting-room" className="hc-btn hc-btn--accent">
-          Plan Your Visit
+          Plan your visit
         </Link>
       </Hero>
 
@@ -70,12 +70,12 @@ export default function CigarsPage() {
       <section className="hc-bone hc-section">
         <div className="hc-wrap hc-grid-2" style={{ alignItems: 'center' }}>
           <div>
-            <p className="hc-eyebrow">The Humidor</p>
+            <p className="hc-eyebrow">The humidor</p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(34px,4.2vw,60px)', lineHeight: 1.03, margin: '0 0 30px' }}
             >
-              We carry Mayfin.
+              We carry Mayfin
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '52ch' }}>
               Mayfin rolled their first cigars in 2024. We pressed our first cider in 2020 &mdash;
@@ -94,7 +94,7 @@ export default function CigarsPage() {
             </p>
             <div className="flex flex-wrap" style={{ gap: 14 }}>
               <a href={SITE.phoneHref} className="hc-btn hc-btn--outline" style={{ whiteSpace: 'nowrap' }}>
-                Ask What&rsquo;s In Stock
+                Ask what&rsquo;s in stock
               </a>
             </div>
           </div>
@@ -119,12 +119,12 @@ export default function CigarsPage() {
             className="hc-img--md"
           />
           <div>
-            <p className="hc-eyebrow">The Pairing</p>
+            <p className="hc-eyebrow">The pairing</p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(34px,4.2vw,60px)', lineHeight: 1.03, margin: '0 0 30px' }}
             >
-              The cider &amp; cigar flight.
+              The cider &amp; cigar flight
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '52ch' }}>
               A cigar from the humidor and a flight of cider chosen to sit beside it. Cider does
@@ -147,7 +147,7 @@ export default function CigarsPage() {
               Ask at the bar for current pricing and what&rsquo;s in the humidor this week.
             </p>
             <Link href="/tasting-room" className="hc-btn hc-btn--accent">
-              See the Cider Board
+              See the cider board
             </Link>
           </div>
         </div>
@@ -157,12 +157,12 @@ export default function CigarsPage() {
       <section className="hc-bone hc-section">
         <div className="hc-wrap hc-grid-2" style={{ alignItems: 'center' }}>
           <div>
-            <p className="hc-eyebrow">Before You Come</p>
+            <p className="hc-eyebrow">Before you come</p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(32px,4vw,56px)', lineHeight: 1.03, margin: '0 0 30px' }}
             >
-              It&rsquo;s a porch, not a lounge.
+              It&rsquo;s a porch, not a lounge
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '52ch' }}>
               Smoking happens outside, on the open-air porch. We don&rsquo;t have an indoor cigar
@@ -211,7 +211,7 @@ export default function CigarsPage() {
         <div className="hc-wrap hc-grid-2">
           <div>
             <p className="hc-eyebrow" style={{ marginBottom: 28 }}>
-              Cigar Nights
+              Cigar nights
             </p>
             <h2
               className="hc-display"
@@ -222,7 +222,7 @@ export default function CigarsPage() {
                 maxWidth: '20ch',
               }}
             >
-              Evenings on the porch.
+              Evenings on the porch
             </h2>
             <p
               style={{
@@ -245,17 +245,17 @@ export default function CigarsPage() {
                 rel="noopener noreferrer"
                 className="hc-btn hc-btn--accent"
               >
-                Follow for Dates
+                Follow for dates
               </a>
               <Link href="/club" className="hc-btn hc-btn--outline">
-                Join the Club
+                Join the club
               </Link>
             </div>
           </div>
 
           <div className="hc-bordered-col">
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
-              Porch Hours
+              Porch hours
             </p>
             <div className="hc-rows">
               {HOURS.map((h) => (

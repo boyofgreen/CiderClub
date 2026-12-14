@@ -39,7 +39,7 @@ export default function AboutPage() {
       <section className="hc-dark hc-section--top">
         <div className="hc-wrap">
           <p className="hc-eyebrow" style={{ marginBottom: 28 }}>
-            Our Story
+            Our story
           </p>
           <h1
             className="hc-display"
@@ -50,7 +50,7 @@ export default function AboutPage() {
               maxWidth: '20ch',
             }}
           >
-            More than a cidery.
+            More than a cidery
           </h1>
         </div>
       </section>
@@ -75,7 +75,7 @@ export default function AboutPage() {
             className="hc-display"
             style={{ fontSize: 'clamp(30px,3.4vw,46px)', lineHeight: 1.06 }}
           >
-            Come for the cider, stay for the stories.
+            Come for the cider, stay for the stories
           </h2>
           <div>
             <p className="hc-story__p">
@@ -130,7 +130,7 @@ export default function AboutPage() {
               <div style={{ position: 'relative', padding: '56px 48px' }}>
                 <p
                   className="hc-eyebrow"
-                  style={{ letterSpacing: '0.24em', fontSize: 11, marginBottom: 16 }}
+                  style={{ marginBottom: 16 }}
                 >
                   {p.place}
                 </p>

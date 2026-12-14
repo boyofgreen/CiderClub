@@ -8,7 +8,7 @@ const CARDS = [
     href: '/tasting-room',
     src: '/photos/bottle-pinkerton.webp',
     alt: 'Pinkerton cider styled with fresh fruit',
-    title: 'Visit Our Tasting Room',
+    title: 'Visit our tasting room',
     body: 'The small town Texas experience, or your new local hangout. Family friendly, open Wednesday through Saturday.',
     cta: 'Plan your visit →',
   },
@@ -18,13 +18,13 @@ const CARDS = [
     alt: 'Peach cider bottle with fresh peaches',
     title: 'Join the Cider Club',
     body: 'Support a small Texas business, drink better cider for less, and get first pour on everything new.',
-    cta: 'Become an in-sider →',
+    cta: 'Become an in\u2011sider →',
   },
   {
     href: '/saturdays-in-comfort',
     src: '/photos/bottle-grenadine.webp',
     alt: 'Grenadine cider bottle styled with fruit',
-    title: 'Host an Event',
+    title: 'Host an event',
     body: 'Want our place to be your place for the night? We host in the tasting room and at Holiday Orchard in Comfort.',
     cta: 'Start planning →',
   },
@@ -67,7 +67,7 @@ export default function HomePage() {
             textWrap: 'balance',
           }}
         >
-          Hard cider, a stone&rsquo;s throw from San&nbsp;Antonio.
+          Hard cider, a stone&rsquo;s throw from San&nbsp;Antonio
         </h1>
         <p
           style={{
@@ -84,7 +84,7 @@ export default function HomePage() {
         </p>
         <div className="flex flex-wrap" style={{ gap: 14 }}>
           <a href="#visit" className="hc-btn hc-btn--accent">
-            Visit the Tasting Room
+            Visit the tasting room
           </a>
           <Link href="/club" className="hc-btn hc-btn--outline">
             Join the Cider Club
@@ -96,12 +96,12 @@ export default function HomePage() {
       <section className="hc-bone">
         <div className="hc-split">
           <div className="hc-split__text">
-            <p className="hc-eyebrow">Welcome, Partner</p>
+            <p className="hc-eyebrow">Welcome, partner</p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(36px,4.4vw,66px)', marginBottom: 32, maxWidth: '22ch' }}
             >
-              American cider meets Texas hospitality.
+              American cider meets Texas hospitality
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '56ch' }}>
               Hard cider is an age-old American tradition, and we celebrate its roots in every glass.
@@ -179,7 +179,7 @@ export default function HomePage() {
         </div>
         <div className="hc-wrap hc-section" style={{ textAlign: 'center' }}>
           <p className="hc-eyebrow" style={{ marginBottom: 34 }}>
-            Small Town, Big Pour
+            Small town, big pour
           </p>
           <h2
             className="hc-display"
@@ -197,10 +197,8 @@ export default function HomePage() {
           </h2>
           <p
             style={{
-              fontSize: 13,
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: 'rgba(245,238,227,0.5)',
+              fontSize: 14,
+              color: 'rgba(245,238,227,0.6)',
               margin: '40px 0 0',
               fontWeight: 500,
             }}
@@ -219,10 +217,10 @@ export default function HomePage() {
           >
             <div>
               <p className="hc-eyebrow" style={{ marginBottom: 24 }}>
-                Three Ways In
+                Three ways in
               </p>
               <h2 className="hc-display" style={{ fontSize: 'clamp(36px,4.4vw,66px)' }}>
-                Experience cider with us.
+                Experience cider with us
               </h2>
             </div>
             <p
@@ -318,7 +316,7 @@ export default function HomePage() {
                 margin: '0 0 30px',
               }}
             >
-              When you&rsquo;re here, you&rsquo;re family.
+              When you&rsquo;re here, you&rsquo;re family
             </h2>
             <p
               style={{
@@ -326,7 +324,7 @@ export default function HomePage() {
                 lineHeight: 1.75,
                 color: 'rgba(245,238,227,0.8)',
                 fontWeight: 300,
-                margin: '0 0 22px',
+                margin: '0 0 24px',
               }}
             >
               Your own private slice of the Hill Country: quiet rolling views, small-batch cider
@@ -335,10 +333,9 @@ export default function HomePage() {
             <p
               style={{
                 fontFamily: 'var(--font-display), sans-serif',
-                fontStyle: 'italic',
                 fontSize: 24,
                 lineHeight: 1.5,
-                color: 'var(--hc-accent)',
+                color: 'var(--hc-bone)',
                 margin: '0 0 44px',
               }}
             >
@@ -366,7 +363,8 @@ export default function HomePage() {
                 maxWidth: '20ch',
               }}
             >
-              Become a cider in-sider.
+              {/* non-breaking hyphen keeps “in-sider” on one line */}
+              Become a cider in&#8209;sider
             </h2>
             <p className="hc-lede" style={{ marginBottom: 48, maxWidth: '50ch' }}>
               Members keep this small orchard business running — and get the best seat in the house
@@ -389,7 +387,7 @@ export default function HomePage() {
                     style={{
                       fontFamily: 'var(--font-display), sans-serif',
                       fontSize: 15,
-                      color: 'var(--hc-accent)',
+                      color: 'rgba(245,238,227,0.5)',
                     }}
                   >
                     {num}
@@ -406,17 +404,15 @@ export default function HomePage() {
 
             <div className="flex flex-wrap items-center" style={{ gap: 14, marginTop: 48 }}>
               <Link href="/club" className="hc-btn hc-btn--accent">
-                Join the Club
+                Join the club
               </Link>
               <Link
                 href="/login"
                 style={{
-                  padding: '19px 8px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: '0.2em',
-                  textTransform: 'uppercase',
-                  color: 'rgba(245,238,227,0.6)',
+                  padding: '16px 8px',
+                  fontSize: 15,
+                  fontWeight: 500,
+                  color: 'rgba(245,238,227,0.7)',
                 }}
               >
                 Member sign in
@@ -445,12 +441,12 @@ export default function HomePage() {
       <section id="visit" className="hc-bone hc-section">
         <div className="hc-wrap hc-grid-2">
           <div>
-            <p className="hc-eyebrow">Find Us</p>
+            <p className="hc-eyebrow">Find us</p>
             <h2
               className="hc-display"
               style={{ fontSize: 'clamp(36px,4.4vw,64px)', margin: '0 0 40px' }}
             >
-              Visit our tasting room.
+              Visit our tasting room
             </h2>
             <a
               href={SITE.addressMapUrl}
@@ -488,13 +484,13 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="hc-btn hc-btn--dark"
             >
-              Get Directions
+              Get directions
             </a>
           </div>
 
           <div>
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
-              Hours of Operation
+              Hours of operation
             </p>
             <div className="hc-rows">
               {HOURS.map((h) => (
@@ -534,7 +530,7 @@ export default function HomePage() {
                 Browse bottles, merch, and gift cards in the online shop.
               </p>
               <a href={SITE.shop} target="_blank" rel="noopener noreferrer" className="hc-arrow">
-                Shop Cider →
+                Shop cider →
               </a>
             </div>
           </div>

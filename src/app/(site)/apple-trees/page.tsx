@@ -65,7 +65,7 @@ export default function AppleTreesPage() {
         scrimV="linear-gradient(180deg,rgba(20,16,12,0.5) 0%,rgba(20,16,12,0.28) 32%,rgba(20,16,12,0.82) 74%,rgba(20,16,12,0.96) 100%)"
         scrimH="linear-gradient(90deg,rgba(20,16,12,0.6) 0%,rgba(20,16,12,0.15) 60%,rgba(20,16,12,0) 100%)"
       >
-        <p className="hc-eyebrow">Where It All Starts</p>
+        <p className="hc-eyebrow">Where it all starts</p>
         <h1
           className="hc-display"
           style={{
@@ -91,7 +91,7 @@ export default function AppleTreesPage() {
           bushels.
         </p>
         <a href={TREES_MAILTO} className="hc-btn hc-btn--accent">
-          Email Us About Your Trees
+          Email us about your trees
         </a>
       </Hero>
 
@@ -108,7 +108,7 @@ export default function AppleTreesPage() {
                 maxWidth: '22ch',
               }}
             >
-              Texas apples make Texas cider.
+              Texas apples make Texas cider
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '54ch' }}>
               Plenty of folks have a tree or two producing more fruit than they can use — or a
@@ -156,7 +156,7 @@ export default function AppleTreesPage() {
                   </div>
                   <div
                     className="hc-label"
-                    style={{ marginTop: 8, letterSpacing: '0.18em', fontSize: 11 }}
+                    style={{ marginTop: 8 }}
                   >
                     {label}
                   </div>
@@ -184,7 +184,7 @@ export default function AppleTreesPage() {
             className="hc-display"
             style={{ fontSize: 'clamp(32px,4vw,56px)', margin: '0 0 52px' }}
           >
-            Apple tree FAQ.
+            Apple tree FAQ
           </h2>
           <div className="hc-rows hc-faq">
             {FAQ.map(([q, a]) => (
@@ -199,7 +199,7 @@ export default function AppleTreesPage() {
             style={{ marginTop: 56, gap: 14 }}
           >
             <a href={TREES_MAILTO} className="hc-btn hc-btn--accent">
-              Sign Up Your Trees
+              Sign up your trees
             </a>
             <span style={{ fontSize: 16, color: 'rgba(245,238,227,0.55)', fontWeight: 300 }}>
               Or call{' '}

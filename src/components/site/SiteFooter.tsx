@@ -3,12 +3,10 @@ import Image from 'next/image'
 import { SITE, HOURS, FOOTER_EXPLORE } from '@/lib/siteInfo'
 
 const COL_HEAD: React.CSSProperties = {
-  fontSize: 11,
-  letterSpacing: '0.24em',
-  textTransform: 'uppercase',
-  color: 'var(--hc-accent)',
-  fontWeight: 600,
-  marginBottom: 22,
+  fontSize: 14,
+  color: 'rgba(245,238,227,0.6)',
+  fontWeight: 500,
+  marginBottom: 20,
 }
 
 const COL_BODY: React.CSSProperties = {
@@ -68,10 +66,8 @@ export function SiteFooter() {
               className="flex"
               style={{
                 gap: 20,
-                fontSize: 11.5,
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
-                fontWeight: 600,
+                fontSize: 14,
+                fontWeight: 500,
               }}
             >
               <a href={SITE.facebook} target="_blank" rel="noopener noreferrer">
