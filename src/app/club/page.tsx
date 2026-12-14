@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { headers } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 import { SiteNav } from '@/components/site/SiteNav'
@@ -65,11 +66,14 @@ const STEPS: Array<[string, string, string]> = [
   ['IV.', 'Come On Down', "Pick up at the quarterly party or whenever you're ready. We charge the card on file."],
 ]
 
-const LINEUP_FALLBACK = [
-  { name: 'Endless Melon', img: '/photos/bottle-pinkerton.webp' },
-  { name: '2022 Vintage Unto Us', img: '/photos/bottle-blueberry.webp' },
-  { name: 'Gala', img: '/brand/manzana.jpg' },
-  { name: 'Cherry Bloom', img: '/brand/cherry.jpg' },
+type LineupBottle = { name: string; img: string | null; fit: 'cover' | 'contain' }
+
+// Shown only if no quarter or products are set up. Each name matches its photo.
+const LINEUP_FALLBACK: LineupBottle[] = [
+  { name: 'The Pinkerton', img: '/photos/bottle-pinkerton.webp', fit: 'cover' },
+  { name: 'Blueberry Buckle', img: '/photos/bottle-blueberry.webp', fit: 'cover' },
+  { name: 'Peach Perfect', img: '/photos/bottle-peach.webp', fit: 'cover' },
+  { name: 'Marvelous Manzana', img: '/brand/manzana.jpg', fit: 'cover' },
 ]
 
 const IMG_KEYWORDS: Array<[string, string]> = [
@@ -85,7 +89,9 @@ const IMG_KEYWORDS: Array<[string, string]> = [
   ['lush', '/brand/lemongrass.jpg'],
 ]
 
-const FALLBACK_IMGS = LINEUP_FALLBACK.map((b) => b.img)
+/** Image hosts next/image is allowed to load (see next.config) */
+const isDisplayableUrl = (url: string) =>
+  url.startsWith('/') || url.startsWith('https://items-images-production.s3.us-west-2.amazonaws.com/')
 
 /** Season to call a quarter by, from the month it starts. */
 function seasonName(startsAt: Date): string {
@@ -159,19 +165,17 @@ export default async function ClubPage() {
   const { plans, products, memberCount, lineupTitle } = await getPageData()
   const homeHref = mainSiteHref(headers().get('host'))
 
-  const lineup =
+  // Each cider gets its own picture: our styled bottle photo if we have one,
+  // otherwise its image from Square (usually the label, shown whole rather
+  // than cropped). Never another cider's photo.
+  const lineup: LineupBottle[] =
     products.length > 0
-      ? products.map((p, i) => {
+      ? products.map((p) => {
           const lower = p.name.toLowerCase()
-          return {
-            name: p.name,
-            // A product photo hosted on this site wins; remote images would need
-            // their host allow-listed for next/image, so use our bottle shots then.
-            img:
-              (p.imageUrl?.startsWith('/') ? p.imageUrl : null) ??
-              IMG_KEYWORDS.find(([k]) => lower.includes(k))?.[1] ??
-              FALLBACK_IMGS[i % 4],
-          }
+          const photo = IMG_KEYWORDS.find(([k]) => lower.includes(k))?.[1]
+          if (photo) return { name: p.name, img: photo, fit: 'cover' }
+          if (p.imageUrl && isDisplayableUrl(p.imageUrl)) return { name: p.name, img: p.imageUrl, fit: 'contain' }
+          return { name: p.name, img: null, fit: 'contain' }
         })
       : LINEUP_FALLBACK
 
@@ -483,13 +487,25 @@ export default async function ClubPage() {
             <div className="hc-grid-4" style={{ gap: 24 }}>
               {lineup.map((bottle) => (
                 <div key={bottle.name}>
-                  <Photo
-                    src={bottle.img}
-                    alt={`${bottle.name} cider`}
-                    height={400}
-                    sizes="(max-width: 900px) 50vw, 25vw"
-                    className="hc-img--md"
-                  />
+                  {bottle.img ? (
+                    <Photo
+                      src={bottle.img}
+                      alt={`${bottle.name} cider`}
+                      height={400}
+                      sizes="(max-width: 900px) 50vw, 25vw"
+                      className="hc-img--md"
+                      fit={bottle.fit}
+                      background={bottle.fit === 'contain' ? 'var(--hc-deep)' : undefined}
+                    />
+                  ) : (
+                    // No picture for this cider yet: a plain tile with the house mark
+                    <div
+                      className="hc-img--md flex items-center justify-center"
+                      style={{ height: 400, background: 'var(--hc-deep)' }}
+                    >
+                      <Image src="/brand/logo.png" alt="" width={120} height={120} style={{ opacity: 0.5, height: 'auto' }} />
+                    </div>
+                  )}
                   <div
                     style={{
                       fontFamily: 'var(--font-display), sans-serif',

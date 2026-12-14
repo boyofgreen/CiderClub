@@ -9,6 +9,8 @@ const nextConfig = {
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       { protocol: 'https', hostname: 'graph.facebook.com' },
       { protocol: 'https', hostname: 'platform-lookaside.fbsbx.com' },
+      // Product photos synced from the Square catalog
+      { protocol: 'https', hostname: 'items-images-production.s3.us-west-2.amazonaws.com' },
     ],
   },
   // Preserve inbound links from the retired Squarespace site
