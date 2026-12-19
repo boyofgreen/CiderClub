@@ -2,6 +2,7 @@ import { squareClient } from '@/lib/square'
 import { prisma } from '@/lib/prisma'
 import { clubName } from '@/lib/resend'
 import type { Square } from 'square'
+import { describeCard } from '@/lib/cardLabel'
 
 /** Where and how much to ship, when the member chose shipping */
 export interface ShippingParam {
@@ -263,6 +264,11 @@ async function chargeAttempt(
   const payment = paymentResponse.payment
   if (!payment?.id) throw new Error('Square payment failed — no payment ID returned')
 
+  const chargedCard = payment.cardDetails?.card
+  const chargedCardLabel = chargedCard?.last4
+    ? describeCard({ brand: chargedCard.cardBrand ?? 'UNKNOWN', last4: chargedCard.last4 })
+    : null
+
   await prisma.order.update({
     where: { id: params.orderId },
     data: {
@@ -272,6 +278,7 @@ async function chargeAttempt(
       squareReceiptUrl: payment.receiptUrl ?? null,
       billedAt: new Date(),
       billingMethod: 'CARD_ON_FILE',
+      chargedCardLabel,
       billingLockedAt: null,
     },
   })

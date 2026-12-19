@@ -293,6 +293,7 @@ model Order {
   billingLockedAt DateTime?
   billedAt      DateTime?
   billingMethod String?   // CARD_ON_FILE | PAYMENT_LINK | IN_PERSON
+  chargedCardLabel String? // e.g. "Visa •••• 4242" — the card a CARD_ON_FILE charge went to
 
   // Notes
   adminNotes  String?

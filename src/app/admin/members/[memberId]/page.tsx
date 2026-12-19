@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { ArrowLeft, Mail, Phone, MapPin, ExternalLink, ShoppingBag } from 'lucide-react'
 import { MemberActions } from './MemberActions'
+import { CardsOnFile } from './CardsOnFile'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Member Detail' }
@@ -136,6 +137,8 @@ export default async function MemberDetailPage({
               )}
             </div>
           </Card>
+
+          <CardsOnFile memberId={member.id} memberName={`${member.firstName} ${member.lastName}`} />
 
           {member.squareCustomerId && (
             <Card>
