@@ -55,6 +55,7 @@ export default async function AdminOrderDetailPage({
         </div>
         <OrderAdminActions
           orderId={order.id}
+          memberId={order.member.id}
           status={order.status}
           paymentLinkUrl={order.squarePaymentLinkUrl}
         />
@@ -95,6 +96,12 @@ export default async function AdminOrderDetailPage({
               <div className="flex justify-between">
                 <span className="text-stone-500">Method</span>
                 <span>{order.billingMethod.replace(/_/g, ' ')}</span>
+              </div>
+            )}
+            {order.chargedCardLabel && (
+              <div className="flex justify-between">
+                <span className="text-stone-500">Card charged</span>
+                <span>{order.chargedCardLabel}</span>
               </div>
             )}
             {order.squarePaymentLinkUrl && (

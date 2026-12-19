@@ -4,14 +4,29 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
-import { DollarSign, Package, ChevronDown, ExternalLink, AlertTriangle, Ban } from 'lucide-react'
+import { DollarSign, Package, ChevronDown, ExternalLink, AlertTriangle, Ban, CreditCard } from 'lucide-react'
+import { Spinner } from '@/components/ui/Spinner'
+import { Badge } from '@/components/ui/Badge'
+import { describeCard, describeExpiry, isCardExpired } from '@/lib/cardLabel'
+
+interface MemberCard {
+  cardId: string
+  last4: string
+  brand: string
+  expMonth: number | null
+  expYear: number | null
+  cardholderName: string | null
+  isDefault: boolean
+}
 
 export function OrderAdminActions({
   orderId,
+  memberId,
   status,
   paymentLinkUrl,
 }: {
   orderId: string
+  memberId: string
   status: string
   paymentLinkUrl: string | null
 }) {
@@ -22,23 +37,29 @@ export function OrderAdminActions({
   const [result, setResult] = useState<string | null>(null)
   const [cancelModal, setCancelModal] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  // Card picker for "Charge Card on File"
+  const [chargeModal, setChargeModal] = useState(false)
+  const [cards, setCards] = useState<MemberCard[] | null>(null)
+  const [cardsError, setCardsError] = useState<string | null>(null)
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
 
   const canBill = !['BILLED', 'CANCELLED'].includes(status)
   const canMarkPickup = ['LOCKED', 'AWAITING_PICKUP', 'BILLED'].includes(status)
   const canCancel = status !== 'CANCELLED'
   const wasBilled = status === 'BILLED'
 
-  async function bill(method: 'CARD_ON_FILE' | 'PAYMENT_LINK' | 'IN_PERSON') {
+  async function bill(method: 'CARD_ON_FILE' | 'PAYMENT_LINK' | 'IN_PERSON', cardId?: string) {
     setLoading(true)
     setError(null)
     const res = await fetch(`/api/orders/${orderId}/bill`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ method }),
+      body: JSON.stringify(cardId ? { method, cardId } : { method }),
     })
     const data = await res.json().catch(() => ({}))
     if (res.ok && data.success !== false) {
       setResult(data.paymentLinkUrl ? `Payment link created` : 'Billed successfully!')
+      setChargeModal(false)
       router.refresh()
     } else {
       setError(data.error ?? 'Billing failed')
@@ -46,6 +67,27 @@ export function OrderAdminActions({
     setLoading(false)
     setOpen(false)
   }
+
+  async function openChargeModal() {
+    setOpen(false)
+    setError(null)
+    setCards(null)
+    setCardsError(null)
+    setSelectedCardId(null)
+    setChargeModal(true)
+    const res = await fetch(`/api/members/${memberId}/cards`)
+    const data = await res.json().catch(() => ({}))
+    if (res.ok) {
+      const list: MemberCard[] = data.cards ?? []
+      setCards(list)
+      setSelectedCardId(list.find((c) => c.isDefault)?.cardId ?? list[0]?.cardId ?? null)
+    } else {
+      setCards([])
+      setCardsError(data.error ?? 'Could not load cards from Square.')
+    }
+  }
+
+  const selectedCard = cards?.find((c) => c.cardId === selectedCardId) ?? null
 
   async function markPickedUp() {
     setLoading(true)
@@ -86,7 +128,7 @@ export function OrderAdminActions({
             {canBill && (
               <>
                 <button
-                  onClick={() => bill('CARD_ON_FILE')}
+                  onClick={openChargeModal}
                   disabled={loading}
                   className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-stone-700 hover:bg-cream-deep"
                 >
@@ -144,7 +186,83 @@ export function OrderAdminActions({
         </a>
       )}
       {result && <Alert type="success" message={result} className="max-w-xs text-xs" />}
-      {error && !cancelModal && <Alert type="error" message={error} className="max-w-xs text-xs" />}
+      {error && !cancelModal && !chargeModal && <Alert type="error" message={error} className="max-w-xs text-xs" />}
+
+      {/* Charge card on file — pick which card */}
+      {chargeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm bg-cream-paper p-6 shadow-xl" style={{ border: '1px solid var(--rule)' }}>
+            <div className="flex items-center gap-2 mb-3">
+              <CreditCard className="h-5 w-5 text-stone-500 flex-shrink-0" />
+              <h3 className="font-bold text-stone-900">Charge card on file</h3>
+            </div>
+
+            {cards === null ? (
+              <div className="flex justify-center py-6"><Spinner /></div>
+            ) : cards.length === 0 ? (
+              <p className="text-sm text-stone-600 mb-3">
+                {cardsError ?? 'This member has no cards on file.'}{' '}
+                <a href={`/admin/members/${memberId}`} className="text-terracotta underline">
+                  Add a card on their member page
+                </a>
+                .
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-stone-600 mb-3">Choose the card to charge:</p>
+                <div className="space-y-2 mb-3">
+                  {cards.map((card) => (
+                    <label
+                      key={card.cardId}
+                      className="flex items-center gap-3 border px-3 py-2.5 cursor-pointer hover:bg-cream-deep"
+                      style={{ borderColor: selectedCardId === card.cardId ? 'var(--terracotta, #b4532a)' : 'var(--rule)' }}
+                    >
+                      <input
+                        type="radio"
+                        name="charge-card"
+                        checked={selectedCardId === card.cardId}
+                        onChange={() => setSelectedCardId(card.cardId)}
+                        className="accent-terracotta"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-stone-800">{describeCard(card)}</span>
+                          {card.isDefault && <Badge color="green">Default</Badge>}
+                          {isCardExpired(card) && <Badge color="red">Expired</Badge>}
+                        </div>
+                        <p className="text-xs text-stone-400 truncate">
+                          {[card.cardholderName, describeExpiry(card)].filter(Boolean).join(' · ')}
+                        </p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+                {selectedCard && !selectedCard.isDefault && (
+                  <p className="text-xs text-stone-500 mb-3">
+                    This charges this order only. The default card stays the same.
+                  </p>
+                )}
+              </>
+            )}
+
+            {error && <Alert type="error" message={error} className="mb-3 text-xs" />}
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => { setChargeModal(false); setError(null) }} className="flex-1">
+                Go Back
+              </Button>
+              {selectedCard && (
+                <Button
+                  onClick={() => bill('CARD_ON_FILE', selectedCard.cardId)}
+                  loading={loading}
+                  className="flex-1"
+                >
+                  Charge {describeCard(selectedCard)}
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Cancel confirmation modal */}
       {cancelModal && (

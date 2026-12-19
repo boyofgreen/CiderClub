@@ -8,6 +8,7 @@ import { getMemberPortalToken } from '@/services/orders'
 import { getSalesTaxPercent, getShippingSettings } from '@/lib/settings'
 import { orderDiscountPercent } from '@/lib/pricing'
 import { formatShipTo } from '@/services/shipping'
+import { cardBelongsToMember } from '@/services/square/cards'
 import type { ShippingParam } from '@/services/square/payments'
 
 type BillingMethod = 'CARD_ON_FILE' | 'PAYMENT_LINK' | 'IN_PERSON'
@@ -24,7 +25,9 @@ interface BillingResult {
 /** Bill a single order */
 export async function billOrder(
   orderId: string,
-  method: BillingMethod
+  method: BillingMethod,
+  /** CARD_ON_FILE only: charge this card instead of the member's default */
+  opts: { cardId?: string } = {}
 ): Promise<BillingResult> {
   const order = await prisma.order.findUniqueOrThrow({
     where: { id: orderId },
@@ -78,7 +81,7 @@ export async function billOrder(
   }
 
   if (method === 'CARD_ON_FILE') {
-    if (!member.squareCustomerId || !member.squareCardId) {
+    if (!member.squareCustomerId || !(opts.cardId ?? member.squareCardId)) {
       // Flag the order and email the member a magic link to set up a card,
       // mirroring the card-decline path so bulk billing surfaces this clearly.
       await prisma.order.update({
@@ -100,12 +103,22 @@ export async function billOrder(
       })
       return { orderId, success: false, method, error: 'No card on file' }
     }
+    // An admin picked a specific card. Make sure it's really one of this
+    // member's active cards before charging it — and don't flag the order or
+    // email the member if it isn't, since nothing was attempted.
+    const cardId = (opts.cardId ?? member.squareCardId)!
+    if (opts.cardId && opts.cardId !== member.squareCardId) {
+      const ok = await cardBelongsToMember(member, opts.cardId).catch(() => false)
+      if (!ok) {
+        return { orderId, success: false, method, error: "That card isn't on file for this member" }
+      }
+    }
     try {
       const taxRatePercent = await getSalesTaxPercent()
       const result = await chargeCardOnFile({
         orderId,
         squareCustomerId: member.squareCustomerId,
-        squareCardId: member.squareCardId,
+        squareCardId: cardId,
         memberName: `${member.firstName} ${member.lastName}`,
         memberEmail: member.email,
         quarterLabel: order.quarter?.label ?? 'Ad Hoc',

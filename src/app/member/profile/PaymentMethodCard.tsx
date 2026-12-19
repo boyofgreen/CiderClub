@@ -6,20 +6,7 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
 import { CreditCard, Trash2 } from 'lucide-react'
-
-declare global {
-  interface Window {
-    Square?: {
-      payments: (appId: string, locationId: string) => Promise<{
-        card: () => Promise<{
-          attach: (selector: string) => Promise<void>
-          tokenize: () => Promise<{ status: string; token?: string; errors?: { message: string }[] }>
-          destroy: () => Promise<void>
-        }>
-      }>
-    }
-  }
-}
+import type { SquareCardField } from '@/types/square-web-payments'
 
 const SQUARE_APP_ID = process.env.NEXT_PUBLIC_SQUARE_APP_ID ?? ''
 const SQUARE_LOCATION_ID = process.env.NEXT_PUBLIC_SQUARE_LOCATION_ID ?? ''
@@ -39,7 +26,7 @@ export function PaymentMethodCard({ hasCard: initialHasCard }: { hasCard: boolea
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
-  const cardRef = useRef<Awaited<ReturnType<Awaited<ReturnType<NonNullable<Window['Square']>['payments']>>['card']>> | null>(null)
+  const cardRef = useRef<SquareCardField | null>(null)
   const cardMounted = useRef(false)
 
   useEffect(() => {

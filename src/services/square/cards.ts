@@ -58,3 +58,50 @@ export async function removeCardOnFile(memberId: string, cardId: string): Promis
     data: { squareCardId: null },
   })
 }
+
+export interface MemberCard {
+  cardId: string
+  last4: string
+  brand: string
+  expMonth: number | null
+  expYear: number | null
+  cardholderName: string | null
+  /** The card quarterly billing and "Charge Card on File" use unless told otherwise */
+  isDefault: boolean
+}
+
+/**
+ * Every active card Square has on file for this member, default first. If the
+ * member's default card is no longer active in Square it simply isn't listed,
+ * so the admin can see there's nothing valid to charge and pick another.
+ */
+export async function listMemberCards(member: {
+  squareCustomerId: string | null
+  squareCardId: string | null
+}): Promise<MemberCard[]> {
+  if (!member.squareCustomerId) return []
+  const cards: MemberCard[] = []
+  for await (const card of await squareClient.cards.list({ customerId: member.squareCustomerId })) {
+    if (!card.id || card.enabled === false) continue
+    cards.push({
+      cardId: card.id,
+      last4: card.last4 ?? '****',
+      brand: card.cardBrand ?? 'UNKNOWN',
+      expMonth: card.expMonth != null ? Number(card.expMonth) : null,
+      expYear: card.expYear != null ? Number(card.expYear) : null,
+      cardholderName: card.cardholderName ?? null,
+      isDefault: card.id === member.squareCardId,
+    })
+  }
+  return cards.sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
+}
+
+/** True when the card is an active card on this member's Square customer */
+export async function cardBelongsToMember(
+  member: { squareCustomerId: string | null; squareCardId: string | null },
+  cardId: string
+): Promise<boolean> {
+  const cards = await listMemberCards(member)
+  return cards.some((c) => c.cardId === cardId)
+}
+

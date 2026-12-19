@@ -13,13 +13,17 @@ export async function POST(
   }
 
   const body = await req.json().catch(() => ({}))
-  const { method } = body
+  const { method, cardId } = body
   if (!['CARD_ON_FILE', 'PAYMENT_LINK', 'IN_PERSON'].includes(method)) {
     return NextResponse.json({ error: 'Invalid billing method' }, { status: 400 })
   }
 
+  if (cardId !== undefined && (typeof cardId !== 'string' || method !== 'CARD_ON_FILE')) {
+    return NextResponse.json({ error: 'cardId only applies to a card-on-file charge' }, { status: 400 })
+  }
+
   try {
-    const result = await billOrder(params.orderId, method)
+    const result = await billOrder(params.orderId, method, { cardId })
     if (!result.success) {
       return NextResponse.json({ error: result.error ?? 'Billing failed' }, { status: 400 })
     }
