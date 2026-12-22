@@ -36,7 +36,7 @@ function supplyEmail(heading: string, intro: string, lines: SupplyLine[]): strin
       <tr><th>Item</th><th>Requested by</th></tr>
       ${rows}
     </table>
-    <p style="text-align:center"><a class="btn" href="${appUrl}/admin/dashboard">Open the list</a></p>`,
+    <p style="text-align:center"><a class="btn" href="${appUrl}/admin/supplies">Open the list</a></p>`,
     {
       wordmark: SITE.name,
       tagline: 'Tasting room supplies',

@@ -1,4 +1,4 @@
-/** Standard items the tasting room team can request from the admin dashboard. */
+/** Standard items the tasting room team can request at /admin/supplies. */
 export const STANDARD_SUPPLIES = [
   'Toilet paper',
   'Paper towels',
