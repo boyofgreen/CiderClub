@@ -17,6 +17,7 @@ export const SETTING_KEYS = {
   // Internal bookkeeping, not shown in Settings
   NEWSLETTER_SEGMENT_ID: 'newsletterResendSegmentId',
   NEWSLETTER_LAST_SYNC: 'newsletterLastSyncAt',
+  SUPPLY_LIST_LAST_WEEK: 'supplyListLastWeek',
 } as const
 
 const DEFAULTS: Record<string, string> = {
