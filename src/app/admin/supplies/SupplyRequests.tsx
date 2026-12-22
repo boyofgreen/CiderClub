@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, ShoppingCart, Trash2 } from 'lucide-react'
+import { Check, Trash2 } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
@@ -99,10 +99,6 @@ export function SupplyRequests({ requests }: { requests: SupplyRequestRow[] }) {
 
   return (
     <section className="border p-6 shadow-sm bg-cream-paper" style={{ borderColor: 'var(--rule)' }}>
-      <div className="flex items-center gap-2 mb-1">
-        <ShoppingCart className="h-4 w-4 text-terracotta" />
-        <h2 className="font-semibold text-stone-900">Tasting Room Supplies</h2>
-      </div>
       <p className="text-sm text-stone-500 mb-4">Pick what we&apos;re running low on and it goes on the shopping list. Each request is emailed to the cider house.</p>
 
       {error && <Alert type="error" message={error} className="mb-4" />}
@@ -177,9 +173,9 @@ export function SupplyRequests({ requests }: { requests: SupplyRequestRow[] }) {
         </form>
 
         <div>
-          <h3 className="text-sm font-semibold text-stone-700 mb-1">
+          <h2 className="text-sm font-semibold text-stone-700 mb-1">
             To buy{requests.length > 0 && ` (${requests.length})`}
-          </h3>
+          </h2>
           {requests.length === 0 ? (
             <p className="py-4 text-sm text-stone-400">Nothing on the list right now.</p>
           ) : (

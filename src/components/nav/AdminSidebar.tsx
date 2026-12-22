@@ -22,6 +22,7 @@ import {
   UserPlus,
   Hourglass,
   Newspaper,
+  ShoppingCart,
 } from 'lucide-react'
 
 const nav = [
@@ -43,6 +44,10 @@ const nav = [
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
+const tastingRoomNav = [
+  { href: '/admin/supplies', label: 'Supplies', icon: ShoppingCart },
+]
+
 const LINK_BASE: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -60,6 +65,30 @@ const LINK_BASE: React.CSSProperties = {
 
 export function AdminSidebar() {
   const pathname = usePathname()
+
+  const renderLinks = (items: typeof nav) => (
+    <ul className="space-y-0.5">
+      {items.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(href))
+        return (
+          <li key={href}>
+            <Link
+              href={href}
+              style={{
+                ...LINK_BASE,
+                color: active ? 'var(--gold)' : 'rgba(247,241,227,0.65)',
+                borderLeftColor: active ? 'var(--gold)' : 'transparent',
+                backgroundColor: active ? 'rgba(201,161,74,0.08)' : 'transparent',
+              }}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              {label}
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
 
   return (
     <div
@@ -96,27 +125,22 @@ export function AdminSidebar() {
 
       {/* Nav links */}
       <nav className="flex-1 overflow-y-auto p-2">
-        <ul className="space-y-0.5">
-          {nav.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(href))
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  style={{
-                    ...LINK_BASE,
-                    color: active ? 'var(--gold)' : 'rgba(247,241,227,0.65)',
-                    borderLeftColor: active ? 'var(--gold)' : 'transparent',
-                    backgroundColor: active ? 'rgba(201,161,74,0.08)' : 'transparent',
-                  }}
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  {label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+        {renderLinks(nav)}
+        <h2
+          style={{
+            margin: '12px 0 4px',
+            padding: '14px 12px 4px',
+            borderTop: '1px solid rgba(201,161,74,0.3)',
+            fontFamily: 'var(--font-serif)',
+            fontStyle: 'italic',
+            fontWeight: 400,
+            fontSize: 14,
+            color: 'var(--gold)',
+          }}
+        >
+          Tasting Room
+        </h2>
+        {renderLinks(tastingRoomNav)}
       </nav>
 
       {/* Sign out */}
