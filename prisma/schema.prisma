@@ -566,3 +566,21 @@ model EmailImage {
   filename    String?
   createdAt   DateTime @default(now())
 }
+
+// ─── Tasting Room Supply Requests ─────────────────────────────────────────────
+// One row per item the tasting room team needs bought. Standard items come from
+// src/lib/supplies.ts; "Other" requests store whatever name was typed in.
+
+model SupplyRequest {
+  id          String    @id @default(cuid())
+  item        String
+  notes       String?
+  status      String    @default("OPEN") // OPEN | PURCHASED
+  requestedBy String?   // name or email of the signed-in user, for display
+  purchasedBy String?
+  purchasedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}

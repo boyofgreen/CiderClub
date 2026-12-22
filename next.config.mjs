@@ -2,6 +2,8 @@
 const nextConfig = {
   output: 'standalone',
   experimental: {
+    // Loads src/instrumentation.ts at server start (weekly supply list email)
+    instrumentationHook: true,
     serverComponentsExternalPackages: ['square'],
   },
   images: {

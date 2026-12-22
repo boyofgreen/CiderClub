@@ -39,7 +39,8 @@ export default async function EmailLogsPage({
   ])
 
   const types = ['WELCOME', 'ORDER_READY', 'ORDER_REMINDER', 'RECEIPT', 'PAYMENT_FAILED',
-    'PICKUP_REMINDER', 'MAGIC_LINK', 'CAMPAIGN', 'CUSTOMIZATION_CLOSING']
+    'PICKUP_REMINDER', 'MAGIC_LINK', 'CAMPAIGN', 'CUSTOMIZATION_CLOSING',
+    'SUPPLY_REQUEST', 'SUPPLY_LIST']
 
   const problemCount = await prisma.emailLog.count({
     where: { status: { in: ['BOUNCED', 'COMPLAINED', 'FAILED'] } },

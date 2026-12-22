@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
-import { formatCents, formatDate } from '@/lib/utils'
+import { formatCents, formatDate, formatDateShort } from '@/lib/utils'
 import { KpiCard } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/ui/Badge'
 import {
@@ -8,6 +8,7 @@ import {
   ChevronRight, Zap, AlertTriangle
 } from 'lucide-react'
 import type { Metadata } from 'next'
+import { SupplyRequests } from './SupplyRequests'
 
 export const metadata: Metadata = { title: 'Admin Dashboard' }
 
@@ -24,6 +25,7 @@ export default async function AdminDashboardPage() {
     upcomingPickup,
     failedOrders,
     emailIssues,
+    supplyRequests,
   ] = await Promise.all([
     prisma.member.count({ where: { status: 'ACTIVE' } }),
     prisma.member.count({ where: { status: 'PAUSED' } }),
@@ -44,6 +46,7 @@ export default async function AdminDashboardPage() {
     }),
     prisma.order.count({ where: { status: 'PAYMENT_FAILED' } }),
     prisma.emailLog.count({ where: { status: { in: ['BOUNCED', 'COMPLAINED', 'FAILED'] } } }),
+    prisma.supplyRequest.findMany({ where: { status: 'OPEN' }, orderBy: { createdAt: 'asc' } }),
   ])
 
   // Revenue comes from what members actually ordered, not a per-plan price:
@@ -167,6 +170,17 @@ export default async function AdminDashboardPage() {
           )}
         </div>
       </div>
+
+      {/* Tasting room supply requests */}
+      <SupplyRequests
+        requests={supplyRequests.map((r) => ({
+          id: r.id,
+          item: r.item,
+          notes: r.notes,
+          requestedBy: r.requestedBy,
+          requestedOn: formatDateShort(r.createdAt),
+        }))}
+      />
 
       {/* Recent orders */}
       <div className="border shadow-sm bg-cream-paper overflow-hidden" style={{ borderColor: 'var(--rule)' }}>
