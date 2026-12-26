@@ -13,24 +13,35 @@ URL: ${url}
 Send this header with every request: Authorization: Bearer ${key}
 Keep the key private. Never repeat it in a message or a document.
 
-See the current hours: GET ${url}
+See the current hours and their version number: GET ${url}
+See earlier versions: GET ${url}/history
 
 Change hours: PATCH ${url} with Content-Type: application/json. Send only what changes. An example, not real hours:
 {
+  "expected_version": 3,
+  "reason": "New Year hours",
   "weekly": { "friday": "4PM - 10PM", "sunday": "closed" },
   "special": {
     "2026-12-31": { "hours": "2PM - 11PM", "note": "New Year's Eve" },
     "2027-01-01": { "hours": "closed", "note": "New Year's Day" }
-  }
+  },
+  "notice": { "title": "Holiday hours", "body": "Happy New Year!", "starts_on": "2026-12-28", "ends_on": "2027-01-01" }
 }
+
+For every change:
+1. Read the current hours and use their version as "expected_version".
+2. Send the change to ${url}?dry_run=true first. Nothing is published, and "changes" in the reply lists what would be different.
+3. Show me those changes and wait for my yes.
+4. Send the same change again without ?dry_run=true. It is live right away. Check that "published" is true and tell me the result.
 
 - "weekly" is the regular schedule, every week. "special" is for single dates (YYYY-MM-DD).
 - For a holiday or a one-time change, always use "special" and leave "weekly" alone.
-- Write hours like "4PM - 8PM", or "closed". The note is optional and is shown on the website.
-- To remove a special date, send null for it: {"special": {"2026-12-31": null}}. Past dates disappear on their own.
-- Changes are live right away. Before you send one, tell me exactly what will change and wait for my yes.
-- The reply has the new "hours" and the "previous" ones. Check that they are right and tell me the result.
-- If you get an error, nothing was changed. The error says what to fix.`
+- Write hours like "4PM - 8PM", or "closed". A date's note is optional and is shown on the website.
+- Special dates show on the website from two weeks ahead and disappear on their own once they pass.
+- To remove a special date, send null for it: {"special": {"2026-12-31": null}}.
+- "notice" is an optional short message shown with the hours, through its "ends_on" date. Send null to remove it.
+- To go back to an earlier version, send {"restore_version": 2}, with a dry run first.
+- If you get an error, nothing was changed. The error says what to fix. Error 409 means the hours changed since you read them, so start again from step 1.`
 }
 
 /** Makes and removes the key an AI assistant uses to change the website hours. */

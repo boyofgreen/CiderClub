@@ -584,3 +584,15 @@ model SupplyRequest {
 
   @@index([status, createdAt])
 }
+
+// ─── Website Hours ───────────────────────────────────────────────────────────
+// Every saved version of the tasting room hours; the highest one is live. Rows
+// are never changed: going back to an old version adds a new one. Version 0,
+// the hours in src/lib/hours.ts, applies while the table is empty.
+
+model SiteHoursVersion {
+  version   Int      @id
+  data      Json // SiteHours in src/lib/hours.ts
+  reason    String?
+  createdAt DateTime @default(now())
+}
