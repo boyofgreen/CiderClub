@@ -14,6 +14,7 @@ type Fbq = {
   loaded: boolean
   version: string
   disablePushState?: boolean
+  allowDuplicatePageViews?: boolean
 }
 
 declare global {
@@ -52,6 +53,9 @@ function ensurePixel(): Fbq | null {
   // Otherwise Meta sends its own PageView on every route change, which would
   // duplicate ours and also report member and admin pages.
   fbq.disablePushState = true
+  // Without this Meta drops every PageView after the first until a full reload, so
+  // moving between pages inside the site would not count.
+  fbq.allowDuplicatePageViews = true
   window.fbq = fbq
   window._fbq = fbq
 
