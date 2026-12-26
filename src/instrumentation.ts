@@ -17,5 +17,21 @@ export async function register() {
       syncOpenPaymentLinks().catch((err) => console.error('[payment-link] Check failed:', err))
     void checkLinks()
     setInterval(checkLinks, 5 * 60 * 1000)
+
+    // The team marks pickups in Square. The first check goes through every order;
+    // later ones only look at what changed since the last check that worked.
+    const { syncPickups } = await import('@/services/square/pickups')
+    let since: Date | undefined
+    const checkPickups = async () => {
+      const startedAt = Date.now()
+      try {
+        await syncPickups(since)
+        since = new Date(startedAt - 10 * 60 * 1000)
+      } catch (err) {
+        console.error('[pickups] Square check failed:', err)
+      }
+    }
+    void checkPickups()
+    setInterval(checkPickups, 5 * 60 * 1000)
   }
 }

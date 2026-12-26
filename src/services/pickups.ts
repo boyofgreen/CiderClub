@@ -7,7 +7,7 @@ import { format } from 'date-fns'
 
 /**
  * Remind members with an order in this pickup event's quarter that their cider is
- * ready. Admin-triggered. Skips cancelled orders.
+ * ready. Admin-triggered. Skips cancelled orders and ones already picked up.
  */
 export async function sendPickupReminders(
   pickupEventId: string
@@ -19,7 +19,7 @@ export async function sendPickupReminders(
 
   const orders = await prisma.order.findMany({
     // Shipping orders aren't coming to a pickup
-    where: { quarterId: event.quarterId, status: { notIn: ['CANCELLED'] }, fulfillment: { not: 'SHIP' } },
+    where: { quarterId: event.quarterId, status: { notIn: ['CANCELLED'] }, fulfillment: { not: 'SHIP' }, pickedUpAt: null },
     include: { member: true },
   })
 
