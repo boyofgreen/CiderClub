@@ -304,6 +304,9 @@ export async function createPaymentLink(
     select: { billingAttempts: true },
   })
 
+  // Don't add prePopulatedData.buyerEmail here: Square rejects it when the order
+  // has a fulfillment (CONFLICTING_PARAMETERS). The member's email goes in the
+  // fulfillment recipient instead, which buildOrderBody sets.
   const response = await squareClient.checkout.paymentLinks.create({
     idempotencyKey: `link-${params.orderId}-${attempt}`,
     description: `${clubName} — ${params.quarterLabel} order`,
@@ -320,9 +323,6 @@ export async function createPaymentLink(
     }),
     checkoutOptions: {
       redirectUrl: params.redirectUrl,
-    },
-    prePopulatedData: {
-      buyerEmail: params.memberEmail,
     },
   })
 
