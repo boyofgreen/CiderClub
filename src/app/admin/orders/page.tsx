@@ -18,7 +18,8 @@ export default async function AdminOrdersPage({
   const quarterId = searchParams.quarter
 
   const where = {
-    ...(status ? { status } : {}),
+    // Paid orders stay BILLED after pickup, so "picked up" goes by the pickup time
+    ...(status === 'PICKED_UP' ? { pickedUpAt: { not: null } } : status ? { status } : {}),
     // 'adhoc' is a virtual filter for orders created outside the quarterly cycle
     ...(quarterId ? (quarterId === 'adhoc' ? { quarterId: null } : { quarterId }) : {}),
   }
@@ -105,6 +106,7 @@ export default async function AdminOrdersPage({
                   {order.fulfillment === 'SHIP' && (
                     <span className="text-xs font-medium text-amber-700">{order.shippedAt ? 'Shipped' : 'Ships'}</span>
                   )}
+                  {order.pickedUpAt && <span className="text-xs font-medium text-green-700">Picked up</span>}
                   <StatusBadge status={order.status} />
                   <ChevronRight className="h-4 w-4 text-stone-400" />
                 </div>

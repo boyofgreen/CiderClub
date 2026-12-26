@@ -16,13 +16,18 @@ export async function POST(
   const body = await req.json().catch(() => ({}))
   const { pickupEventId } = body as { pickupEventId?: string }
 
-  const data: Record<string, unknown> = pickupEventId !== undefined
-    ? { pickupEventId: pickupEventId ?? null }
-    : { pickedUpAt: new Date(), status: 'PICKED_UP' }
+  if (pickupEventId === undefined) {
+    // A paid order stays BILLED: moving it to PICKED_UP would drop it from
+    // revenue and let it be charged again. pickedUpAt records the pickup.
+    await prisma.order.updateMany({
+      where: { id: params.orderId, status: { notIn: ['BILLED', 'CANCELLED'] } },
+      data: { status: 'PICKED_UP' },
+    })
+  }
 
   const order = await prisma.order.update({
     where: { id: params.orderId },
-    data,
+    data: pickupEventId !== undefined ? { pickupEventId: pickupEventId ?? null } : { pickedUpAt: new Date() },
   })
   return NextResponse.json({ order })
 }

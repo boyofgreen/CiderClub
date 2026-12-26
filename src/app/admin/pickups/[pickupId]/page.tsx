@@ -80,14 +80,14 @@ export default async function AdminPickupDetailPage({
       <Card>
         <h2 className="font-semibold text-stone-900 mb-1">Communications</h2>
         <p className="text-sm text-stone-500 mb-4">
-          Send emails about this event. Reminders go to members with an order this quarter;
+          Send emails about this event. Reminders go to members who haven't picked up this quarter's order;
           event alerts go to all members who opted in.
         </p>
         <div className="flex flex-wrap items-start gap-4">
           <EmailActionButton
             endpoint={`/api/pickups/${event.id}/send-reminders`}
             label="Send pickup reminder"
-            confirm="Send a pickup reminder to all members with an order this quarter?"
+            confirm="Send a pickup reminder to all members who haven't picked up this quarter's order?"
             successText="Reminded {n} member{s}."
           />
           <EmailActionButton
@@ -117,6 +117,7 @@ export default async function AdminPickupDetailPage({
                     <p className="text-xs text-stone-400">{order.member.email}</p>
                   </div>
                   <div className="flex items-center gap-3">
+                    {order.pickedUpAt && <span className="text-xs font-medium text-green-700">Picked up</span>}
                     <StatusBadge status={order.status} />
                     {attendance?.checkedInAt ? (
                       <div className="flex items-center gap-1 text-green-600 text-xs font-semibold">
