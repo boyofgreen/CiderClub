@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Hero } from '@/components/site/Hero'
 import { Photo } from '@/components/site/Photo'
 import { SITE, HOURS } from '@/lib/siteInfo'
+import { withUtm } from '@/lib/outbound'
+import { MetaViewContent } from '@/components/MetaViewContent'
 
 export const metadata: Metadata = {
   title: 'Tasting Room',
@@ -34,6 +36,7 @@ const STRIP: Array<[string, string]> = [
 export default function TastingRoomPage() {
   return (
     <>
+      <MetaViewContent name="Tasting Room" category="Visit" />
       <Hero
         src="/site/tasting-room-sign.webp"
         alt="Hill Country Cider House tasting room sign"
@@ -167,7 +170,7 @@ export default function TastingRoomPage() {
             }}
           >
             Taps rotate weekly — the full bottle list lives in the{' '}
-            <a href={SITE.shop} target="_blank" rel="noopener noreferrer">
+            <a href={withUtm(SITE.shop, 'tasting_room')} target="_blank" rel="noopener noreferrer">
               shop
             </a>
             .

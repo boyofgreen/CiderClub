@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Photo } from '@/components/site/Photo'
 import { ContactSection } from '@/components/site/ContactSection'
+import { MetaViewContent } from '@/components/MetaViewContent'
 import { SITE, HOURS } from '@/lib/siteInfo'
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
+      <MetaViewContent name="Contact" category="Contact" />
       <section className="hc-dark hc-section--top">
         <div className="hc-wrap">
           <p className="hc-eyebrow" style={{ marginBottom: 28 }}>

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Hero } from '@/components/site/Hero'
 import { Photo } from '@/components/site/Photo'
 import { SITE, HOURS } from '@/lib/siteInfo'
+import { withUtm } from '@/lib/outbound'
 
 const CARDS = [
   {
@@ -240,7 +241,14 @@ export default function HomePage() {
 
           <div className="hc-grid-3" style={{ paddingTop: 56 }}>
             {CARDS.map((c) => (
-              <Link key={c.href} href={c.href} className="hc-card" style={{ display: 'block' }}>
+              <Link
+                key={c.href}
+                href={c.href}
+                data-meta-event={c.href === '/saturdays-in-comfort' ? 'PrivateTastingClick' : undefined}
+                data-cta-location="cards"
+                className="hc-card"
+                style={{ display: 'block' }}
+              >
                 <Photo
                   src={c.src}
                   alt={c.alt}
@@ -341,7 +349,12 @@ export default function HomePage() {
             >
               One group. One table. One unforgettable Saturday.
             </p>
-            <Link href="/saturdays-in-comfort" className="hc-btn hc-btn--outline">
+            <Link
+              href="/saturdays-in-comfort"
+              data-meta-event="PrivateTastingClick"
+              data-cta-location="saturdays_section"
+              className="hc-btn hc-btn--outline"
+            >
               Reserve a Saturday
             </Link>
           </div>
@@ -529,7 +542,7 @@ export default function HomePage() {
               >
                 Browse bottles, merch, and gift cards in the online shop.
               </p>
-              <a href={SITE.shop} target="_blank" rel="noopener noreferrer" className="hc-arrow">
+              <a href={withUtm(SITE.shop, 'home')} target="_blank" rel="noopener noreferrer" className="hc-arrow">
                 Shop cider →
               </a>
             </div>

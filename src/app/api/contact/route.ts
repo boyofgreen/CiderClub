@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import { NextResponse } from 'next/server'
 import { sendEmail } from '@/services/email/sender'
 import { baseTemplate } from '@/lib/emailTemplates'
@@ -29,6 +30,9 @@ export async function POST(req: Request) {
   const esc = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+  // Identifies this message in ad conversion events without using personal details
+  const submissionId = randomUUID()
+
   const to = (await getAdminNotifyEmail()) || SITE.email
 
   try {
@@ -44,9 +48,9 @@ export async function POST(req: Request) {
         <p>${esc(message).replace(/\n/g, '<br/>')}</p>
       `),
       type: 'CONTACT_FORM',
-      metadata: { fromEmail: email },
+      metadata: { fromEmail: email, submissionId },
     })
-    return NextResponse.json({ ok: true })
+    return NextResponse.json({ ok: true, submissionId })
   } catch (err) {
     console.error('[contact] Failed to send:', err)
     return NextResponse.json({ error: 'Something went wrong — please email us directly.' }, { status: 500 })

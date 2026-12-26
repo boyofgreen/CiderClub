@@ -3,6 +3,7 @@ import { Playfair_Display, Inter_Tight, Archivo, Libre_Franklin } from 'next/fon
 import './globals.css'
 import { SessionProvider } from '@/components/auth/SessionProvider'
 import { PageViewTracker } from '@/components/PageViewTracker'
+import { MetaPixel } from '@/components/MetaPixel'
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SessionProvider>
           <PageViewTracker />
+          <MetaPixel />
           {children}
         </SessionProvider>
       </body>

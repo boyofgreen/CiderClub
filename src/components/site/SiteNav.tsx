@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { NAV_LINKS, SITE } from '@/lib/siteInfo'
+import { withUtm } from '@/lib/outbound'
 
 /**
  * `homeHref` exists because the club.* subdomain rewrites "/" onto the club
@@ -72,7 +73,7 @@ export function SiteNav({ homeHref = '/' }: { homeHref?: string }) {
           <nav className="hc-nav hc-desktop-nav">
             {NAV_LINKS.map(({ href, label, external }) =>
               external ? (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+                <a key={label} href={withUtm(href, 'header')} target="_blank" rel="noopener noreferrer">
                   {label}
                 </a>
               ) : (
@@ -114,7 +115,7 @@ export function SiteNav({ homeHref = '/' }: { homeHref?: string }) {
               external ? (
                 <a
                   key={label}
-                  href={href}
+                  href={withUtm(href, 'mobile_menu')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hc-menu__link"

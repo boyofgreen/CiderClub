@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { SITE } from '@/lib/siteInfo'
+import { withUtm } from '@/lib/outbound'
+import { MetaViewContent } from '@/components/MetaViewContent'
 import { JsonLd, SITE_URL } from '@/lib/seo'
 import { eventDateParts, formatEventDateTime, formatEventTime, toVenueIso, venueNow } from '@/lib/eventTime'
 import { fetchTicketStatus } from '@/services/eventImport'
@@ -216,7 +218,15 @@ function EventCard({ e }: { e: Event }) {
             </>
           ) : (
             <>
-              <a href={e.ticketUrl} target="_blank" rel="noopener noreferrer" className="hc-btn hc-btn--accent">
+              <a
+                href={withUtm(e.ticketUrl, 'events')}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-meta-event="TicketClick"
+                data-meta-event-name={e.title}
+                data-cta-location="event_card"
+                className="hc-btn hc-btn--accent"
+              >
                 Get tickets
               </a>
               {e.priceText && <span style={{ fontSize: 16, color: 'rgba(245,238,227,0.6)' }}>{e.priceText}</span>}
@@ -233,6 +243,7 @@ export default async function EventsPage() {
 
   return (
     <>
+      <MetaViewContent name="Events" category="Events" />
       {upcoming.map((e) => (
         <JsonLd key={e.id} data={eventSchema(e)} />
       ))}

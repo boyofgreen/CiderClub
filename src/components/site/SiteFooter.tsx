@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { SITE, HOURS, FOOTER_EXPLORE } from '@/lib/siteInfo'
+import { withUtm } from '@/lib/outbound'
 
 const COL_HEAD: React.CSSProperties = {
   fontSize: 14,
@@ -84,7 +85,7 @@ export function SiteFooter() {
             <div style={COL_BODY}>
               {FOOTER_EXPLORE.map(({ href, label, external }) =>
                 external ? (
-                  <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+                  <a key={label} href={withUtm(href, 'footer')} target="_blank" rel="noopener noreferrer">
                     {label}
                   </a>
                 ) : (
@@ -117,7 +118,7 @@ export function SiteFooter() {
             <div style={COL_BODY}>
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               <a href={SITE.phoneHref}>{SITE.phone}</a>
-              <a href={SITE.shop} target="_blank" rel="noopener noreferrer">
+              <a href={withUtm(SITE.shop, 'footer')} target="_blank" rel="noopener noreferrer">
                 Online Shop
               </a>
               <Link href="/login">Member sign in</Link>
@@ -136,7 +137,9 @@ export function SiteFooter() {
           }}
         >
           <span>© {new Date().getFullYear()} Hill Country Cider House. All rights reserved.</span>
-          <span>Please drink responsibly.</span>
+          <span>
+            <Link href="/privacy">Privacy</Link> · Please drink responsibly.
+          </span>
         </div>
       </div>
     </footer>

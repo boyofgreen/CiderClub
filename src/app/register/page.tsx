@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import Image from 'next/image'
+import { trackMetaEvent } from '@/lib/metaPixel'
 
 type Plan = { id: string; name: string; description: string | null; packsPerOrder: number; priceInCents: number }
 
@@ -203,6 +204,15 @@ function RegisterContent() {
     const data = await res.json().catch(() => ({}))
     if (!res.ok) { setError(data.error ?? 'Something went wrong. Please try again.'); setLoading(false); return }
     setMemberStatus(data.status); setDone(true); setLoading(false)
+    // Joining the waitlist isn't a completed registration. No card is charged at
+    // sign-up, so there is no Purchase here either.
+    if (data.status === 'ACTIVE' && data.memberId) {
+      trackMetaEvent(
+        'CompleteRegistration',
+        { content_name: TIER_NAMES[selectedPlanIdx] ?? selectedPlan?.name, content_category: 'Club', page_path: '/register' },
+        `registration_${data.memberId}`,
+      )
+    }
   }
 
   const selectedPlan = plans.find((p) => p.id === form.planId)

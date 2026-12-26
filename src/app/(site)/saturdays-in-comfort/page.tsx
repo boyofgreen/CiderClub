@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Hero } from '@/components/site/Hero'
 import { Photo } from '@/components/site/Photo'
 import { SITE } from '@/lib/siteInfo'
+import { MetaViewContent } from '@/components/MetaViewContent'
 import { JsonLd, comfortVenueSchema } from '@/lib/seo'
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ const INCLUDED = [
 export default function ComfortPage() {
   return (
     <>
+      <MetaViewContent name="Saturdays in Comfort" category="Private Tasting" />
       <JsonLd data={comfortVenueSchema()} />
       <Hero
         src="/photos/supper-dusk-table.webp"
@@ -59,7 +61,7 @@ export default function ComfortPage() {
           A personalized, private tasting on twenty acres of rolling Hill Country. One group at a
           time — the whole place is yours.
         </p>
-        <a href={BOOKING_MAILTO} className="hc-btn hc-btn--accent">
+        <a href={BOOKING_MAILTO} data-meta-event="PrivateTastingClick" className="hc-btn hc-btn--accent">
           Book a Saturday
         </a>
       </Hero>
@@ -179,7 +181,7 @@ export default function ComfortPage() {
               Schedule a private tasting
             </h3>
             <div className="flex flex-wrap" style={{ gap: 14, marginBottom: 26 }}>
-              <a href={BOOKING_MAILTO} className="hc-btn hc-btn--accent">
+              <a href={BOOKING_MAILTO} data-meta-event="PrivateTastingClick" className="hc-btn hc-btn--accent">
                 Book now
               </a>
               <a
