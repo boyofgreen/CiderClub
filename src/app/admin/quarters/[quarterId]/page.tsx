@@ -41,7 +41,7 @@ export default async function QuarterDetailPage({
     prisma.plan.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }),
     prisma.orderItem.findMany({
       where: { order: { quarterId: params.quarterId, status: { notIn: ['CANCELLED'] } } },
-      include: { product: true },
+      include: { product: true, order: { select: { fulfillment: true, pickedUpAt: true, shippedAt: true } } },
     }),
     // Legacy members who've been offered this quarter but haven't built an order
     prisma.member.count({
@@ -52,18 +52,30 @@ export default async function QuarterDetailPage({
     }),
   ])
 
-  // Aggregate quantities per product for the pull sheet
-  const ledgerMap = new Map<string, { name: string; style: string | null; total: number }>()
+  // Pull sheet: how much of each cider to bring to the tasting room. Only orders
+  // still to be picked up count toward that; ones waiting to ship are kept apart.
+  const ledgerMap = new Map<
+    string,
+    { name: string; style: string | null; total: number; toPickUp: number; toShip: number }
+  >()
   for (const item of rawItems) {
-    const existing = ledgerMap.get(item.productId)
-    if (existing) {
-      existing.total += item.quantity
-    } else {
-      ledgerMap.set(item.productId, { name: item.product.name, style: item.product.style, total: item.quantity })
+    const row = ledgerMap.get(item.productId) ?? {
+      name: item.product.name, style: item.product.style, total: 0, toPickUp: 0, toShip: 0,
     }
+    row.total += item.quantity
+    if (item.order.fulfillment === 'SHIP') {
+      if (!item.order.shippedAt) row.toShip += item.quantity
+    } else if (!item.order.pickedUpAt) {
+      row.toPickUp += item.quantity
+    }
+    ledgerMap.set(item.productId, row)
   }
-  const ledger = [...ledgerMap.values()].sort((a, b) => b.total - a.total)
-  const ledgerTotalBottles = ledger.reduce((s, r) => s + r.total, 0)
+  const ledger = [...ledgerMap.values()].sort((a, b) => b.toPickUp - a.toPickUp || b.total - a.total)
+  const bottlesTotal = ledger.reduce((s, r) => s + r.total, 0)
+  const bottlesToPickUp = ledger.reduce((s, r) => s + r.toPickUp, 0)
+  const bottlesToShip = ledger.reduce((s, r) => s + r.toShip, 0)
+  const pickupOrders = quarter.orders.filter((o) => o.status !== 'CANCELLED' && o.fulfillment !== 'SHIP')
+  const pickupOrdersLeft = pickupOrders.filter((o) => !o.pickedUpAt).length
   const toShip = quarter.orders.filter((o) => o.fulfillment === 'SHIP' && o.status !== 'CANCELLED')
   const pendingCount = quarter.orders.filter((o) => o.status === 'PENDING_CUSTOMIZATION').length
 
@@ -181,7 +193,7 @@ export default async function QuarterDetailPage({
           <div>
             <h2 className="font-semibold text-stone-900">Pull Sheet</h2>
             <p className="text-xs text-stone-400 mt-0.5">
-              {ledgerTotalBottles} bottle{ledgerTotalBottles !== 1 ? 's' : ''} across {ledger.length} cider{ledger.length !== 1 ? 's' : ''} · {quarter.orders.filter(o => o.status !== 'CANCELLED').length} orders included
+              {bottlesToPickUp} bottle{bottlesToPickUp !== 1 ? 's' : ''} still to pick up · {pickupOrdersLeft} of {pickupOrders.length} pickup orders waiting
               {pendingCount > 0 && (
                 <span className="ml-2 text-amber-600">· {pendingCount} order{pendingCount !== 1 ? 's' : ''} not yet customized (using defaults)</span>
               )}
@@ -198,7 +210,11 @@ export default async function QuarterDetailPage({
               <tr className="border-b border-stone-100 text-left">
                 <th className="px-6 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide">Cider</th>
                 <th className="px-6 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden sm:table-cell">Style</th>
-                <th className="px-6 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide text-right">Bottles</th>
+                <th className="px-6 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide text-right">Total ordered</th>
+                {bottlesToShip > 0 && (
+                  <th className="px-6 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide text-right">Still to ship</th>
+                )}
+                <th className="px-6 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide text-right">Still to pick up</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -206,9 +222,11 @@ export default async function QuarterDetailPage({
                 <tr key={row.name} className="hover:bg-cream-deep transition">
                   <td className="px-6 py-3 font-medium text-stone-800">{row.name}</td>
                   <td className="px-6 py-3 text-stone-400 hidden sm:table-cell">{row.style ?? '—'}</td>
+                  <td className="px-6 py-3 text-right text-stone-500">{row.total}</td>
+                  {bottlesToShip > 0 && <td className="px-6 py-3 text-right text-stone-500">{row.toShip}</td>}
                   <td className="px-6 py-3 text-right">
                     <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 22, color: 'var(--terracotta)' }}>
-                      {row.total}
+                      {row.toPickUp}
                     </span>
                   </td>
                 </tr>
@@ -218,9 +236,11 @@ export default async function QuarterDetailPage({
               <tr className="border-t-2 border-stone-200">
                 <td className="px-6 py-3 font-semibold text-stone-700">Total</td>
                 <td className="hidden sm:table-cell" />
+                <td className="px-6 py-3 text-right text-stone-500">{bottlesTotal}</td>
+                {bottlesToShip > 0 && <td className="px-6 py-3 text-right text-stone-500">{bottlesToShip}</td>}
                 <td className="px-6 py-3 text-right">
                   <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 22, color: 'var(--ink)', fontWeight: 600 }}>
-                    {ledgerTotalBottles}
+                    {bottlesToPickUp}
                   </span>
                 </td>
               </tr>
@@ -323,6 +343,7 @@ export default async function QuarterDetailPage({
                 </span>
                 <div className="flex items-center gap-3">
                   <span className="text-sm text-stone-500">{formatCents(order.totalInCents)}</span>
+                  {order.pickedUpAt && <span className="text-xs font-medium text-green-700">Picked up</span>}
                   <StatusBadge status={order.status} />
                 </div>
               </Link>

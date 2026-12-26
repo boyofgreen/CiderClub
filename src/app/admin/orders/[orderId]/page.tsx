@@ -57,6 +57,7 @@ export default async function AdminOrderDetailPage({
           orderId={order.id}
           memberId={order.member.id}
           status={order.status}
+          pickedUp={!!order.pickedUpAt}
           paymentLinkUrl={order.squarePaymentLinkUrl}
         />
       </div>
@@ -167,12 +168,16 @@ export default async function AdminOrderDetailPage({
       </Card>
 
       {/* Pickup */}
-      {order.pickupEvent && order.fulfillment !== 'SHIP' && (
+      {(order.pickupEvent || order.pickedUpAt) && order.fulfillment !== 'SHIP' && (
         <Card>
           <h2 className="font-semibold text-stone-900 mb-3">Pickup</h2>
-          <p className="font-medium text-stone-700">{order.pickupEvent.title}</p>
-          <p className="text-sm text-stone-500">{formatDate(order.pickupEvent.startsAt)}</p>
-          {order.pickupEvent.location && (
+          {order.pickupEvent && (
+            <>
+              <p className="font-medium text-stone-700">{order.pickupEvent.title}</p>
+              <p className="text-sm text-stone-500">{formatDate(order.pickupEvent.startsAt)}</p>
+            </>
+          )}
+          {order.pickupEvent?.location && (
             <p className="text-sm text-stone-500">{order.pickupEvent.location}</p>
           )}
           {order.pickedUpAt && (

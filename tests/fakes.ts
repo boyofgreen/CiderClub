@@ -36,6 +36,9 @@ export const square = {
   decline: false,
   cardCharges: 0,
   linkRequests: [] as Row[],
+  /** Pages of orders returned by an order search */
+  searchPages: [] as Row[][],
+  searches: [] as Row[],
 }
 
 export function reset() {
@@ -70,6 +73,7 @@ export function reset() {
   emails = []
   Object.assign(square, {
     link: true, linkPayment: null, payDuringDelete: false, down: false, decline: false, cardCharges: 0, linkRequests: [],
+    searchPages: [], searches: [],
   })
 }
 
@@ -126,6 +130,14 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return json({ payment: payment('LINK-PAY', square.linkPayment!) })
     case 'POST /v2/orders':
       return json({ order: { id: 'SQ-CARD', location_id: 'LOC', total_money: { amount: TOTAL, currency: 'USD' } } })
+    case 'POST /v2/orders/search': {
+      square.searches.push(body)
+      const page = Number(body.cursor ?? 0)
+      return json({
+        orders: square.searchPages[page] ?? [],
+        ...(page + 1 < square.searchPages.length ? { cursor: String(page + 1) } : {}),
+      })
+    }
     case 'POST /v2/payments':
       if (square.decline) return refused('CARD_DECLINED')
       square.cardCharges++
@@ -144,6 +156,8 @@ function matches(where: Row): boolean {
   if (typeof where.squarePaymentLinkId === 'string' && where.squarePaymentLinkId !== order.squarePaymentLinkId) return false
   if (status?.notIn?.includes(order.status) || (status?.not && status.not === order.status)) return false
   if (where.OR && order.billingLockedAt) return false
+  if (where.pickedUpAt === null && order.pickedUpAt !== null) return false
+  if (where.fulfillment?.not && where.fulfillment.not === order.fulfillment) return false
   return true
 }
 

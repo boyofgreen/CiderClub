@@ -23,11 +23,13 @@ export function OrderAdminActions({
   orderId,
   memberId,
   status,
+  pickedUp,
   paymentLinkUrl,
 }: {
   orderId: string
   memberId: string
   status: string
+  pickedUp: boolean
   paymentLinkUrl: string | null
 }) {
   const router = useRouter()
@@ -44,7 +46,7 @@ export function OrderAdminActions({
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
 
   const canBill = !['BILLED', 'CANCELLED'].includes(status)
-  const canMarkPickup = ['LOCKED', 'AWAITING_PICKUP', 'BILLED'].includes(status)
+  const canMarkPickup = !pickedUp && ['LOCKED', 'AWAITING_PICKUP', 'BILLED'].includes(status)
   const canCancel = status !== 'CANCELLED'
   const wasBilled = status === 'BILLED'
 
