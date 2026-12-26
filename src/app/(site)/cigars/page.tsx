@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Hero } from '@/components/site/Hero'
 import { Photo } from '@/components/site/Photo'
-import { SITE, HOURS } from '@/lib/siteInfo'
+import { HoursRows } from '@/components/site/HoursRows'
+import { SITE } from '@/lib/siteInfo'
 
 export const metadata: Metadata = {
   title: 'Cigars',
@@ -257,18 +258,7 @@ export default function CigarsPage() {
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
               Porch hours
             </p>
-            <div className="hc-rows">
-              {HOURS.map((h) => (
-                <div
-                  key={h.days}
-                  className="hc-hours-row"
-                  style={{ color: h.hours === 'Closed' ? 'rgba(245,238,227,0.5)' : undefined }}
-                >
-                  <span>{h.days}</span>
-                  <span>{h.hours}</span>
-                </div>
-              ))}
-            </div>
+            <HoursRows />
             <p
               style={{
                 fontSize: 15,

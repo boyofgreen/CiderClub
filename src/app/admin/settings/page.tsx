@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
+import { AssistantAccess } from './AssistantAccess'
 import { Mail, ChevronRight } from 'lucide-react'
 
 export default function AdminSettingsPage() {
@@ -250,6 +251,8 @@ export default function AdminSettingsPage() {
           </div>
         </Card>
       )}
+
+      <AssistantAccess />
 
       {/* Email message editor link */}
       <Link href="/admin/settings/emails" className="block">

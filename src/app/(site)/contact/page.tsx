@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { Photo } from '@/components/site/Photo'
 import { ContactSection } from '@/components/site/ContactSection'
 import { MetaViewContent } from '@/components/MetaViewContent'
-import { SITE, HOURS } from '@/lib/siteInfo'
+import { HoursRows } from '@/components/site/HoursRows'
+import { SITE } from '@/lib/siteInfo'
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -60,18 +61,7 @@ export default function ContactPage() {
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
               Tasting room hours
             </p>
-            <div className="hc-rows">
-              {HOURS.map((h) => (
-                <div
-                  key={h.days}
-                  className="hc-hours-row"
-                  style={{ color: h.hours === 'Closed' ? 'rgba(245,238,227,0.5)' : undefined }}
-                >
-                  <span>{h.days}</span>
-                  <span>{h.hours}</span>
-                </div>
-              ))}
-            </div>
+            <HoursRows />
           </div>
 
           <div className="hc-bordered-col">

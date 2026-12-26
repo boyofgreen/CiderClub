@@ -1,7 +1,10 @@
 import Link from 'next/link'
 import { Hero } from '@/components/site/Hero'
 import { Photo } from '@/components/site/Photo'
-import { SITE, HOURS } from '@/lib/siteInfo'
+import { HoursRows } from '@/components/site/HoursRows'
+import { SITE } from '@/lib/siteInfo'
+import { openDaysPhrase } from '@/lib/hours'
+import { getSiteHours } from '@/services/siteHours'
 import { withUtm } from '@/lib/outbound'
 
 const CARDS = [
@@ -10,7 +13,7 @@ const CARDS = [
     src: '/photos/bottle-pinkerton.webp',
     alt: 'Pinkerton cider styled with fresh fruit',
     title: 'Visit our tasting room',
-    body: 'The small town Texas experience, or your new local hangout. Family friendly, open Wednesday through Saturday.',
+    body: 'The small town Texas experience, or your new local hangout. Family friendly.',
     cta: 'Plan your visit →',
   },
   {
@@ -45,7 +48,9 @@ const STRIP: Array<[string, string]> = [
   ['/site/comfort-table.webp', 'Private tasting table set in natural light at Holiday Orchard'],
 ]
 
-export default function HomePage() {
+export default async function HomePage() {
+  const openDays = openDaysPhrase(await getSiteHours())
+
   return (
     <>
       <Hero
@@ -277,6 +282,7 @@ export default function HomePage() {
                   }}
                 >
                   {c.body}
+                  {c.href === '/tasting-room' && openDays ? ` Open ${openDays}.` : null}
                 </p>
                 <span className="hc-arrow">{c.cta}</span>
               </Link>
@@ -505,18 +511,7 @@ export default function HomePage() {
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
               Hours of operation
             </p>
-            <div className="hc-rows">
-              {HOURS.map((h) => (
-                <div
-                  key={h.days}
-                  className="hc-hours-row"
-                  style={{ color: h.hours === 'Closed' ? 'var(--hc-light-muted)' : undefined }}
-                >
-                  <span>{h.days}</span>
-                  <span>{h.hours}</span>
-                </div>
-              ))}
-            </div>
+            <HoursRows closedColor="var(--hc-light-muted)" />
             <div
               style={{
                 marginTop: 44,
