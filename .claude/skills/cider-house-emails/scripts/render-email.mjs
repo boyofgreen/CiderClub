@@ -625,7 +625,7 @@ var SITE = {
   instagram: "https://instagram.com/hillcountrycider",
   facebook: "https://www.facebook.com/HillCountryCiderHouse",
   shop: "https://hillcountryciderhouse.square.site/",
-  supperClub: "https://ticketscandy.com/e/comfort-joy-holiday-orchard-supper-club-by-hill-country-cider-house-night-two-20622"
+  supperClub: "https://ticketscandy.com/e/first-buds-a-supper-in-the-orchard-23087"
 };
 var NAV_LINKS = [
   { href: "/tasting-room", label: "Tasting Room" },
