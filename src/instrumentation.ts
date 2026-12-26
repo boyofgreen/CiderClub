@@ -10,5 +10,12 @@ export async function register() {
       sendWeeklySupplyList().catch((err) => console.error('[supplies] Weekly list check failed:', err))
     void check()
     setInterval(check, 15 * 60 * 1000)
+
+    // Catches payment links that were paid without a Square webhook reaching us.
+    const { syncOpenPaymentLinks } = await import('@/services/square/paymentLinks')
+    const checkLinks = () =>
+      syncOpenPaymentLinks().catch((err) => console.error('[payment-link] Check failed:', err))
+    void checkLinks()
+    setInterval(checkLinks, 5 * 60 * 1000)
   }
 }

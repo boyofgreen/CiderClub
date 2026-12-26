@@ -58,7 +58,13 @@ export function OrderAdminActions({
     })
     const data = await res.json().catch(() => ({}))
     if (res.ok && data.success !== false) {
-      setResult(data.paymentLinkUrl ? `Payment link created` : 'Billed successfully!')
+      setResult(
+        data.alreadyPaid
+          ? 'Already paid by payment link. Nothing was charged.'
+          : data.paymentLinkUrl
+            ? 'Payment link created'
+            : 'Billed successfully!'
+      )
       setChargeModal(false)
       router.refresh()
     } else {
