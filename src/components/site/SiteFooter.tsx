@@ -23,7 +23,7 @@ const COL_BODY: React.CSSProperties = {
 export async function SiteFooter() {
   const hours = await getSiteHours()
   // Closed days are left out of the week, but a closed special date matters
-  const rows = [...weeklyRows(hours).filter((r) => !r.closed), ...specialRows(hours, todayInTexas())]
+  const rows = [...specialRows(hours, todayInTexas()), ...weeklyRows(hours).filter((r) => !r.closed)]
 
   return (
     <footer
