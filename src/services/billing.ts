@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { chargeCardOnFile, createPaymentLink, BillingInProgressError } from '@/services/square/payments'
+import { closePaymentLink, syncPaymentLink } from '@/services/square/paymentLinks'
 import { adjustInventoryForOrder } from '@/services/square/inventory'
 import { sendEmail } from '@/services/email/sender'
 import { renderEmail, buildReceiptItemsTable } from '@/lib/emailTemplates'
@@ -19,6 +20,8 @@ interface BillingResult {
   method: BillingMethod
   paymentId?: string
   paymentLinkUrl?: string
+  /** The member had already paid by link, so nothing was charged */
+  alreadyPaid?: boolean
   error?: string
 }
 
@@ -43,6 +46,18 @@ export async function billOrder(
   }
 
   const member = order.member
+
+  // If the member has a payment link, make sure they haven't used it, and turn it
+  // off so they can't pay a second time. With no card to charge, leave it on: it
+  // may be the only way they can pay.
+  const noCard = method === 'CARD_ON_FILE' && !(member.squareCustomerId && (opts.cardId ?? member.squareCardId))
+  try {
+    if (await (noCard ? syncPaymentLink(orderId) : closePaymentLink(orderId))) {
+      return { orderId, success: true, method: 'PAYMENT_LINK', alreadyPaid: true }
+    }
+  } catch (err) {
+    return { orderId, success: false, method, error: err instanceof Error ? err.message : String(err) }
+  }
 
   if (method === 'IN_PERSON') {
     await prisma.order.update({
