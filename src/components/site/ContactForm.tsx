@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackMetaEvent } from '@/lib/metaPixel'
 
 const LABEL: React.CSSProperties = {
   fontSize: 14,
@@ -28,6 +29,15 @@ export function ContactForm() {
     const data = await res.json().catch(() => ({}))
     if (res.ok) {
       setSent(true)
+      // The API returns an id only for messages it accepted, never for spam
+      // caught by the honeypot.
+      if (typeof data.submissionId === 'string') {
+        trackMetaEvent(
+          'Lead',
+          { content_name: 'Contact form', page_path: window.location.pathname },
+          `lead_${data.submissionId}`,
+        )
+      }
     } else {
       setError(data.error ?? 'Something went wrong — please email us directly.')
     }

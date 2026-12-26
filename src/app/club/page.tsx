@@ -6,6 +6,7 @@ import { SiteNav } from '@/components/site/SiteNav'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { Hero } from '@/components/site/Hero'
 import { Photo } from '@/components/site/Photo'
+import { MetaViewContent } from '@/components/MetaViewContent'
 
 export const metadata = {
   // Absolute: this page sits outside the (site) group, so the root layout's
@@ -188,6 +189,7 @@ export default async function ClubPage() {
 
   return (
     <div className="hc-theme flex min-h-screen flex-col">
+      <MetaViewContent name="Cider Club" category="Club" />
       <SiteNav homeHref={homeHref} />
 
       <main className="flex-1">
@@ -433,6 +435,8 @@ export default async function ClubPage() {
 
                     <Link
                       href={plan ? `/register?plan=${plan.id}` : '/register'}
+                      data-meta-plan-name={tier.name}
+                      data-cta-location="tiers"
                       className={`hc-btn ${featured ? 'hc-btn--accent' : 'hc-btn--outline'}`}
                       style={{ marginTop: 'auto', padding: '17px 28px' }}
                     >

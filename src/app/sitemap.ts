@@ -13,6 +13,7 @@ const PAGES: Array<{ path: string; priority: number; changeFrequency: MetadataRo
   { path: '/cider-making', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/about', priority: 0.6, changeFrequency: 'yearly' },
   { path: '/contact', priority: 0.6, changeFrequency: 'yearly' },
+  { path: '/privacy', priority: 0.2, changeFrequency: 'yearly' },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
