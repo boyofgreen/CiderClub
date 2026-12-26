@@ -18,6 +18,8 @@ export const SETTING_KEYS = {
   NEWSLETTER_SEGMENT_ID: 'newsletterResendSegmentId',
   NEWSLETTER_LAST_SYNC: 'newsletterLastSyncAt',
   SUPPLY_LIST_LAST_WEEK: 'supplyListLastWeek',
+  SITE_HOURS: 'siteHours',
+  ASSISTANT_KEY_HASH: 'assistantKeyHash',
 } as const
 
 const DEFAULTS: Record<string, string> = {

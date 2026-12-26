@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import { openDaysPhrase } from '@/lib/hours'
+import { getSiteHours } from '@/services/siteHours'
 import { SITE } from '@/lib/siteInfo'
 import { withUtm } from '@/lib/outbound'
 import { MetaViewContent } from '@/components/MetaViewContent'
@@ -239,6 +241,8 @@ function EventCard({ e }: { e: Event }) {
 }
 
 export default async function EventsPage() {
+  const openDays = openDaysPhrase(await getSiteHours())
+
   const { upcoming, past } = await getEvents()
 
   return (
@@ -285,7 +289,7 @@ export default async function EventsPage() {
                 Nothing on the calendar just yet
               </p>
               <p style={{ fontSize: 16.5, color: 'rgba(245,238,227,0.62)', fontWeight: 300, margin: '0 0 28px' }}>
-                New dates go up on Instagram first — or swing by the tasting room, open Wednesday through Saturday.
+                New dates go up on Instagram first — or swing by the tasting room{openDays ? `, open ${openDays}` : ''}.
               </p>
               <div className="flex flex-wrap justify-center" style={{ gap: 14 }}>
                 <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="hc-btn hc-btn--accent">

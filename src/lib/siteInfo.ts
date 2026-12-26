@@ -1,4 +1,4 @@
-// Shared facts for the public site — one place to update hours, addresses, links.
+// Shared facts for the public site — one place to update addresses, links. Hours are in src/lib/hours.ts.
 
 export const SITE = {
   name: 'Hill Country Cider House',
@@ -15,14 +15,6 @@ export const SITE = {
   shop: 'https://hillcountryciderhouse.square.site/',
   supperClub: 'https://ticketscandy.com/e/comfort-joy-holiday-orchard-supper-club-by-hill-country-cider-house-night-two-20622',
 }
-
-export const HOURS: Array<{ days: string; hours: string }> = [
-  { days: 'Sunday – Tuesday', hours: 'Closed' },
-  { days: 'Wednesday', hours: '4PM – 8PM' },
-  { days: 'Thursday', hours: '4PM – 8PM' },
-  { days: 'Friday', hours: '4PM – 9PM' },
-  { days: 'Saturday', hours: '2PM – 9PM' },
-]
 
 /**
  * Public pages whose views are recorded for analytics. Explicit rather than

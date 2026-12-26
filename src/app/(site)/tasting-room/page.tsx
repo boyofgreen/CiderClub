@@ -1,15 +1,20 @@
 import type { Metadata } from 'next'
 import { Hero } from '@/components/site/Hero'
 import { Photo } from '@/components/site/Photo'
-import { SITE, HOURS } from '@/lib/siteInfo'
+import { HoursRows } from '@/components/site/HoursRows'
+import { SITE } from '@/lib/siteInfo'
+import { openDaysPhrase } from '@/lib/hours'
+import { getSiteHours } from '@/services/siteHours'
 import { withUtm } from '@/lib/outbound'
 import { MetaViewContent } from '@/components/MetaViewContent'
 
-export const metadata: Metadata = {
-  title: 'Tasting Room',
-  description:
-    'Six ciders on tap and twenty-plus in bottle at 405 HWY 90 West in Castroville, twenty minutes west of San Antonio. Family friendly, Wednesday through Saturday.',
-  alternates: { canonical: '/tasting-room' },
+export async function generateMetadata(): Promise<Metadata> {
+  const openDays = openDaysPhrase(await getSiteHours())
+  return {
+    title: 'Tasting Room',
+    description: `Six ciders on tap and twenty-plus in bottle at 405 HWY 90 West in Castroville, twenty minutes west of San Antonio. Family friendly${openDays ? `, open ${openDays}` : ''}.`,
+    alternates: { canonical: '/tasting-room' },
+  }
 }
 
 const FACTS = [
@@ -33,7 +38,9 @@ const STRIP: Array<[string, string]> = [
   ['/photos/social-april.webp', 'An afternoon at the cider house'],
 ]
 
-export default function TastingRoomPage() {
+export default async function TastingRoomPage() {
+  const openDays = openDaysPhrase(await getSiteHours())
+
   return (
     <>
       <MetaViewContent name="Tasting Room" category="Visit" />
@@ -67,7 +74,7 @@ export default function TastingRoomPage() {
             fontWeight: 300,
           }}
         >
-          Wednesday through Saturday, twenty minutes west of San Antonio. Pull off the highway, take
+          {openDays ? `Open ${openDays}, twenty` : 'Twenty'} minutes west of San Antonio. Pull off the highway, take
           a stool, and stay a while.
         </p>
       </Hero>
@@ -185,18 +192,7 @@ export default function TastingRoomPage() {
             <p className="hc-eyebrow" style={{ marginBottom: 32 }}>
               Hours
             </p>
-            <div className="hc-rows">
-              {HOURS.map((h) => (
-                <div
-                  key={h.days}
-                  className="hc-hours-row"
-                  style={{ color: h.hours === 'Closed' ? 'rgba(245,238,227,0.5)' : undefined }}
-                >
-                  <span>{h.days}</span>
-                  <span>{h.hours}</span>
-                </div>
-              ))}
-            </div>
+            <HoursRows />
           </div>
 
           <div>

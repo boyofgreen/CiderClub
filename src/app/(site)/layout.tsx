@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { SiteNav } from '@/components/site/SiteNav'
 import { SiteFooter } from '@/components/site/SiteFooter'
+import { getSiteHours } from '@/services/siteHours'
 import { JsonLd, SITE_URL, localBusinessSchema, organizationSchema } from '@/lib/seo'
 
 const DESCRIPTION =
@@ -51,10 +52,10 @@ export const metadata: Metadata = {
   },
 }
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="hc-theme flex min-h-screen flex-col">
-      <JsonLd data={localBusinessSchema()} />
+      <JsonLd data={localBusinessSchema(await getSiteHours())} />
       <JsonLd data={organizationSchema()} />
       <SiteNav />
       <main className="flex-1">{children}</main>

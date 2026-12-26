@@ -1,4 +1,5 @@
-import { SITE, HOURS } from '@/lib/siteInfo'
+import { DAYS, todayInTexas, upcomingSpecials, type DayHours, type SiteHours } from '@/lib/hours'
+import { SITE } from '@/lib/siteInfo'
 
 /** Canonical origin for the public site. Used for canonical URLs, OG tags, sitemap. */
 export const SITE_URL = (
@@ -6,51 +7,22 @@ export const SITE_URL = (
 ).replace(/\/$/, '')
 
 // ─── Opening hours → schema.org format ────────────────────────────────────────
-// HOURS is authored for humans ("Wednesday", "4PM – 8PM"); search engines need
-// day URIs and 24-hour times, so translate rather than maintaining two lists.
 
-const DAY_URI: Record<string, string[]> = {
-  'Sunday – Tuesday': ['Sunday', 'Monday', 'Tuesday'],
-  Wednesday: ['Wednesday'],
-  Thursday: ['Thursday'],
-  Friday: ['Friday'],
-  Saturday: ['Saturday'],
-}
-
-/** "4PM" → "16:00", "2PM" → "14:00", "11AM" → "11:00" */
-function to24h(t: string): string | null {
-  const m = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i.exec(t.trim())
-  if (!m) return null
-  let h = parseInt(m[1], 10)
-  const min = m[2] ?? '00'
-  const mer = m[3].toUpperCase()
-  if (mer === 'PM' && h !== 12) h += 12
-  if (mer === 'AM' && h === 12) h = 0
-  return `${String(h).padStart(2, '0')}:${min}`
-}
-
-function openingHoursSpecification() {
-  const spec: Array<Record<string, unknown>> = []
-  for (const { days, hours } of HOURS) {
-    const dayOfWeek = DAY_URI[days]
-    if (!dayOfWeek) continue
-    if (hours === 'Closed') {
-      spec.push({
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek,
-        opens: '00:00',
-        closes: '00:00',
-      })
-      continue
-    }
-    const [open, close] = hours.split('–').map((s) => s.trim())
-    const opens = to24h(open)
-    const closes = to24h(close)
-    if (opens && closes) {
-      spec.push({ '@type': 'OpeningHoursSpecification', dayOfWeek, opens, closes })
-    }
-  }
-  return spec
+function openingHoursSpecification(hours: SiteHours) {
+  // Google reads midnight to midnight as closed
+  const times = (h: DayHours) => ({
+    '@type': 'OpeningHoursSpecification',
+    opens: h?.open ?? '00:00',
+    closes: h?.close ?? '00:00',
+  })
+  return [
+    ...DAYS.map((d) => ({ ...times(hours.weekly[d]), dayOfWeek: d[0].toUpperCase() + d.slice(1) })),
+    ...upcomingSpecials(hours, todayInTexas()).map((s) => ({
+      ...times(s.hours),
+      validFrom: s.date,
+      validThrough: s.date,
+    })),
+  ]
 }
 
 const SAME_AS = [SITE.instagram, SITE.facebook, SITE.shop]
@@ -60,7 +32,7 @@ const SAME_AS = [SITE.instagram, SITE.facebook, SITE.shop]
  * is a FoodEstablishment subtype, which is what earns the hours/price/rating
  * treatment in local results. `additionalType` keeps the cidery meaning explicit.
  */
-export function localBusinessSchema() {
+export function localBusinessSchema(hours: SiteHours) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Winery',
@@ -85,7 +57,7 @@ export function localBusinessSchema() {
       addressCountry: 'US',
     },
     hasMap: SITE.addressMapUrl,
-    openingHoursSpecification: openingHoursSpecification(),
+    openingHoursSpecification: openingHoursSpecification(hours),
     sameAs: SAME_AS,
     areaServed: [
       { '@type': 'City', name: 'San Antonio' },
@@ -157,7 +129,7 @@ export function faqSchema(items: Array<[string, string]>) {
   }
 }
 
-/** Renders JSON-LD. Content is our own constants, never user input. */
+/** Renders JSON-LD. `<` is escaped because special dates can carry a typed note. */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script

@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { SITE, HOURS, FOOTER_EXPLORE } from '@/lib/siteInfo'
+import { SITE, FOOTER_EXPLORE } from '@/lib/siteInfo'
+import { specialRows, todayInTexas, weeklyRows } from '@/lib/hours'
+import { getSiteHours } from '@/services/siteHours'
 import { withUtm } from '@/lib/outbound'
 
 const COL_HEAD: React.CSSProperties = {
@@ -18,8 +20,10 @@ const COL_BODY: React.CSSProperties = {
   fontWeight: 300,
 }
 
-export function SiteFooter() {
-  const open = HOURS.filter((h) => h.hours !== 'Closed')
+export async function SiteFooter() {
+  const hours = await getSiteHours()
+  // Closed days are left out of the week, but a closed special date matters
+  const rows = [...weeklyRows(hours).filter((r) => !r.closed), ...specialRows(hours, todayInTexas())]
 
   return (
     <footer
@@ -105,9 +109,9 @@ export function SiteFooter() {
                 <br />
                 Castroville, TX 78009
               </a>
-              {open.map((h) => (
-                <span key={h.days}>
-                  {h.days} · {h.hours}
+              {rows.map((r) => (
+                <span key={r.label}>
+                  {r.label} · {r.hours}
                 </span>
               ))}
             </div>
