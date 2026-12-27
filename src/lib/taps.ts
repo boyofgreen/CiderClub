@@ -1,5 +1,5 @@
-/** Taps in the tasting room. The website copy also says "six on tap". */
-export const TAP_COUNT = 6
+/** Taps in the tasting room. The website copy also says "eight on tap". */
+export const TAP_COUNT = 8
 
 export const MAX_TAP_NAME_LENGTH = 60
 export const MAX_TAP_NOTE_LENGTH = 140

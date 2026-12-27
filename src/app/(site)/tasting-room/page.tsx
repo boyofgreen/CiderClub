@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const openDays = openDaysPhrase(await getSiteHours())
   return {
     title: 'Tasting Room',
-    description: `Six ciders on tap and twenty-plus in bottle at 405 HWY 90 West in Castroville, twenty minutes west of San Antonio. Family friendly${openDays ? `, open ${openDays}` : ''}.`,
+    description: `Eight ciders on tap and twenty-plus in bottle at 405 HWY 90 West in Castroville, twenty minutes west of San Antonio. Family friendly${openDays ? `, open ${openDays}` : ''}.`,
     alternates: { canonical: '/tasting-room' },
   }
 }
@@ -101,7 +101,7 @@ export default async function TastingRoomPage() {
               Sips are always free
             </h2>
             <p className="hc-lede" style={{ marginBottom: 22, maxWidth: '52ch' }}>
-              Six ciders on tap — always one with no alcohol — and more than twenty in bottle. Never
+              Eight ciders on tap — always one with no alcohol — and more than twenty in bottle. Never
               had a dry cider? Say so. We&rsquo;ll walk you down the board until something lands.
             </p>
             <p className="hc-lede" style={{ marginBottom: 40, maxWidth: '52ch' }}>
@@ -246,14 +246,14 @@ function TapBoard({ taps }: { taps: PublicTap[] }) {
     return <p className="hc-lede">We&rsquo;re changing kegs right now. Stop in and ask what&rsquo;s next.</p>
   }
   return (
-    <div className="hc-grid-3">
+    <div className="hc-grid-4">
       {taps.map(({ number, name, note, imageUrl }) => (
         <div key={number}>
           <Photo
             src={imageUrl ?? '/brand/logo.png'}
             alt={imageUrl ? `${name} label` : ''}
-            height={340}
-            sizes="(max-width: 900px) 100vw, 33vw"
+            height={300}
+            sizes="(max-width: 900px) 50vw, 25vw"
             className="hc-img--md"
             fit={imageUrl ? 'cover' : 'contain'}
             background="rgba(245,238,227,0.06)"

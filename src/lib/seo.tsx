@@ -40,7 +40,7 @@ export function localBusinessSchema(hours: SiteHours) {
     additionalType: 'https://en.wikipedia.org/wiki/Cider_house',
     name: SITE.name,
     description:
-      'Small batch hard cider made in Texas. Tasting room in Castroville on HWY 90, twenty minutes from San Antonio — six ciders on tap, twenty-plus in bottle, family friendly.',
+      'Small batch hard cider made in Texas. Tasting room in Castroville on HWY 90, twenty minutes from San Antonio — eight ciders on tap, twenty-plus in bottle, family friendly.',
     url: SITE_URL,
     telephone: SITE.phoneHref.replace('tel:', ''),
     email: SITE.email,
