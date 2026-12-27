@@ -23,6 +23,7 @@ import {
   Hourglass,
   Newspaper,
   ShoppingCart,
+  GlassWater,
 } from 'lucide-react'
 
 const nav = [
@@ -45,6 +46,7 @@ const nav = [
 ]
 
 const tastingRoomNav = [
+  { href: '/admin/taps', label: "What's on Tap", icon: GlassWater },
   { href: '/admin/supplies', label: 'Supplies', icon: ShoppingCart },
 ]
 

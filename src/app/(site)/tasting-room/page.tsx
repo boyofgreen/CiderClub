@@ -5,6 +5,7 @@ import { HoursRows } from '@/components/site/HoursRows'
 import { SITE } from '@/lib/siteInfo'
 import { openDaysPhrase } from '@/lib/hours'
 import { getSiteHours } from '@/services/siteHours'
+import { getPublicTaps, type PublicTap } from '@/services/taps'
 import { withUtm } from '@/lib/outbound'
 import { MetaViewContent } from '@/components/MetaViewContent'
 
@@ -24,6 +25,7 @@ const FACTS = [
   ['Private', 'Book the whole room'],
 ]
 
+/** Shown until the tap list has been set up at /admin/taps. */
 const BOARD: Array<[string, string, string]> = [
   ['/photos/bottle-pinkerton.webp', 'Pinkerton', 'Dry, bright, a little tannic'],
   ['/photos/bottle-peach.webp', 'Peach', 'Orchard sweet, Texas summer'],
@@ -39,7 +41,8 @@ const STRIP: Array<[string, string]> = [
 ]
 
 export default async function TastingRoomPage() {
-  const openDays = openDaysPhrase(await getSiteHours())
+  const [hours, taps] = await Promise.all([getSiteHours(), getPublicTaps()])
+  const openDays = openDaysPhrase(hours)
 
   return (
     <>
@@ -141,33 +144,9 @@ export default async function TastingRoomPage() {
             className="hc-display"
             style={{ fontSize: 'clamp(34px,4.2vw,62px)', margin: '0 0 56px' }}
           >
-            What&rsquo;s pouring now
+            {taps ? <>What&rsquo;s on tap</> : <>What&rsquo;s pouring now</>}
           </h2>
-          <div className="hc-grid-4">
-            {BOARD.map(([src, name, note]) => (
-              <div key={name}>
-                <Photo
-                  src={src}
-                  alt={`${name} cider`}
-                  height={400}
-                  sizes="(max-width: 900px) 50vw, 25vw"
-                  className="hc-img--md"
-                />
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display), sans-serif',
-                    fontSize: 24,
-                    margin: '22px 0 8px',
-                  }}
-                >
-                  {name}
-                </div>
-                <div style={{ fontSize: 15.5, color: 'rgba(245,238,227,0.58)', fontWeight: 300 }}>
-                  {note}
-                </div>
-              </div>
-            ))}
-          </div>
+          {taps ? <TapBoard taps={taps} /> : <SampleBoard />}
           <p
             style={{
               fontSize: 16,
@@ -255,5 +234,54 @@ export default async function TastingRoomPage() {
         ))}
       </section>
     </>
+  )
+}
+
+const NAME_STYLE = { fontFamily: 'var(--font-display), sans-serif', fontSize: 24, margin: '22px 0 8px' }
+const NOTE_STYLE = { fontSize: 15.5, color: 'rgba(245,238,227,0.58)', fontWeight: 300 }
+
+/** The taps as they are right now, from /admin/taps. */
+function TapBoard({ taps }: { taps: PublicTap[] }) {
+  if (taps.length === 0) {
+    return <p className="hc-lede">We&rsquo;re changing kegs right now. Stop in and ask what&rsquo;s next.</p>
+  }
+  return (
+    <div className="hc-grid-3">
+      {taps.map(({ number, name, note, imageUrl }) => (
+        <div key={number}>
+          <Photo
+            src={imageUrl ?? '/brand/logo.png'}
+            alt={imageUrl ? `${name} label` : ''}
+            height={340}
+            sizes="(max-width: 900px) 100vw, 33vw"
+            className="hc-img--md"
+            fit={imageUrl ? 'cover' : 'contain'}
+            background="rgba(245,238,227,0.06)"
+          />
+          <div style={NAME_STYLE}>{name}</div>
+          {note && <div style={NOTE_STYLE}>{note}</div>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function SampleBoard() {
+  return (
+    <div className="hc-grid-4">
+      {BOARD.map(([src, name, note]) => (
+        <div key={name}>
+          <Photo
+            src={src}
+            alt={`${name} cider`}
+            height={400}
+            sizes="(max-width: 900px) 50vw, 25vw"
+            className="hc-img--md"
+          />
+          <div style={NAME_STYLE}>{name}</div>
+          <div style={NOTE_STYLE}>{note}</div>
+        </div>
+      ))}
+    </div>
   )
 }

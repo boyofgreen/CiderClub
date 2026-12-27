@@ -15,8 +15,8 @@ interface SendEmailParams {
   scheduledAt?: string
 }
 
-/** Send a single email via Resend and log it */
-export async function sendEmail(params: SendEmailParams): Promise<void> {
+/** Send a single email via Resend and log it. Never throws; returns whether Resend accepted it. */
+export async function sendEmail(params: SendEmailParams): Promise<boolean> {
   let resendId: string | undefined
   let status = 'SENT'
 
@@ -65,6 +65,8 @@ export async function sendEmail(params: SendEmailParams): Promise<void> {
           : undefined,
     },
   }).catch(() => {}) // never throw on log failure
+
+  return status !== 'FAILED'
 }
 
 // ─── Non-editable system emails ───────────────────────────────────────────────
