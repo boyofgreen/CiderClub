@@ -85,7 +85,7 @@ export default async function HomePage() {
             fontWeight: 300,
           }}
         >
-          Six on tap, twenty in bottle, and a howdy with every visit. Small batch cider poured in a
+          Eight on tap, twenty in bottle, and a howdy with every visit. Small batch cider poured in a
           small Texas town — right on HWY 90 in Castroville.
         </p>
         <div className="flex flex-wrap" style={{ gap: 14 }}>
@@ -128,7 +128,7 @@ export default async function HomePage() {
               }}
             >
               {[
-                ['6', 'On tap'],
+                ['8', 'On tap'],
                 ['20+', 'In bottle'],
                 ['2020', 'Est.'],
               ].map(([value, label], i) => (

@@ -17,7 +17,7 @@ const PLACES = [
     alt: 'The tasting room on HWY 90 in Castroville',
     place: 'Castroville, Texas',
     title: 'The Tasting Room',
-    body: 'Our everyday home on HWY 90, minutes from San Antonio. Six on tap, twenty-plus in bottle, a howdy with every visit.',
+    body: 'Our everyday home on HWY 90, minutes from San Antonio. Eight on tap, twenty-plus in bottle, a howdy with every visit.',
     cta: 'Plan a visit →',
     objectPosition: undefined as string | undefined,
   },

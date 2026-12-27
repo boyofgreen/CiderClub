@@ -5,7 +5,7 @@ import { getSiteHours } from '@/services/siteHours'
 import { JsonLd, SITE_URL, localBusinessSchema, organizationSchema } from '@/lib/seo'
 
 const DESCRIPTION =
-  'Small batch hard cider twenty minutes from San Antonio in Castroville, TX. Tasting room with six ciders on tap, private tastings in Comfort, and a quarterly cider club.'
+  'Small batch hard cider twenty minutes from San Antonio in Castroville, TX. Tasting room with eight ciders on tap, private tastings in Comfort, and a quarterly cider club.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
