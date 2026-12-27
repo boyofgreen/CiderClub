@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { getAllSettings, setSetting, SETTING_KEYS } from '@/lib/settings'
+import { getAllSettings, parseEmailList, setSetting, SETTING_KEYS } from '@/lib/settings'
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -117,6 +117,15 @@ export async function PATCH(req: Request) {
 
   if (typeof body.newsletterReplyTo !== 'undefined') {
     await setSetting(SETTING_KEYS.NEWSLETTER_REPLY_TO, String(body.newsletterReplyTo).trim())
+  }
+
+  if (typeof body.tapNotifyEmails !== 'undefined') {
+    const emails = parseEmailList(String(body.tapNotifyEmails))
+    const bad = emails.find((x) => !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(x))
+    if (bad) {
+      return NextResponse.json({ error: `"${bad}" is not an email address` }, { status: 400 })
+    }
+    await setSetting(SETTING_KEYS.TAP_NOTIFY_EMAILS, emails.join(', '))
   }
 
   const settings = await getAllSettings()

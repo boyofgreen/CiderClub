@@ -175,6 +175,7 @@ model Product {
   quarterProducts QuarterProduct[]
   quarterDefaults QuarterPlanDefault[]
   orderItems      OrderItem[]
+  taps            Tap[]
 }
 
 // ─── Quarters ─────────────────────────────────────────────────────────────────
@@ -595,4 +596,19 @@ model SiteHoursVersion {
   data      Json // SiteHours in src/lib/hours.ts
   reason    String?
   createdAt DateTime @default(now())
+}
+
+// ─── What's On Tap ───────────────────────────────────────────────────────────
+// One row per tasting room tap, created the first time it is filled. A row
+// with no name is an empty tap. The name is copied from the product, so hiding
+// or renaming a product doesn't change what the website says is pouring.
+
+model Tap {
+  number    Int       @id // 1 to TAP_COUNT in src/lib/taps.ts
+  productId String?   // null for "Other" and for an empty tap
+  product   Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String?
+  note      String?   // short line shown under the name on the website
+  tappedAt  DateTime? // when this keg went on
+  updatedAt DateTime  @updatedAt
 }

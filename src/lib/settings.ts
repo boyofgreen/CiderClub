@@ -14,6 +14,7 @@ export const SETTING_KEYS = {
   SHIPPING_STATES: 'shippingStates',
   NEWSLETTER_FROM: 'newsletterFrom',
   NEWSLETTER_REPLY_TO: 'newsletterReplyTo',
+  TAP_NOTIFY_EMAILS: 'tapNotifyEmails',
   // Internal bookkeeping, not shown in Settings
   NEWSLETTER_SEGMENT_ID: 'newsletterResendSegmentId',
   NEWSLETTER_LAST_SYNC: 'newsletterLastSyncAt',
@@ -36,6 +37,7 @@ const DEFAULTS: Record<string, string> = {
   [SETTING_KEYS.SHIPPING_STATES]: 'TX',
   [SETTING_KEYS.NEWSLETTER_FROM]: 'Hill Country Cider House <hello@hillcountryciderhouse.com>',
   [SETTING_KEYS.NEWSLETTER_REPLY_TO]: '',
+  [SETTING_KEYS.TAP_NOTIFY_EMAILS]: 'jb@hillcountryciderhouse.com',
 }
 
 export async function getSetting(key: string): Promise<string | null> {
@@ -111,6 +113,15 @@ export async function getAdminNotifyEmail(): Promise<string | null> {
   // Fall back to the first configured admin email
   const fromEnv = process.env.ADMIN_EMAILS?.split(',')[0]?.trim()
   return fromEnv || null
+}
+
+/** Everyone who is emailed when a tap is kicked. */
+export async function getTapNotifyEmails(): Promise<string[]> {
+  return parseEmailList((await getSetting(SETTING_KEYS.TAP_NOTIFY_EMAILS)) ?? '')
+}
+
+export function parseEmailList(raw: string): string[] {
+  return [...new Set(raw.split(/[\s,;]+/).filter(Boolean))]
 }
 
 /** From address used for the personal 24-hour welcome follow-up. */
